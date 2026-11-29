@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.1](https://github.com/homecodeorg/ui/compare/v5.22.0...v5.22.1) (2026-11-29)
+
+
+### Features
+
+* **FoldedLine:** foldButtonOnHover shows Fold only while the block is hovered ([#52](https://github.com/homecodeorg/ui/issues/52)) ([a121056](https://github.com/homecodeorg/ui/commit/a121056f911c0deea2ddc305f91a216fe4049a7e))
+
 ## [5.22.0](https://github.com/homecodeorg/ui/compare/v5.21.8...v5.22.0) (2026-11-26)
 
 
