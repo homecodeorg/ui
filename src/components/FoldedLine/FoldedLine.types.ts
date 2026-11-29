@@ -10,6 +10,9 @@ export type Props = {
   // Controlled folded state
   folded?: boolean;
   hideFoldButton?: boolean;
+  // Keep the Fold button hidden until the open content is hovered or focused.
+  // Touch screens (no hover) always show it.
+  foldButtonOnHover?: boolean;
   onFoldedChange?: (folded: boolean) => void;
   onScrollInnerRef?: (el: HTMLDivElement | null) => void;
   onScrollInner?: (e: UIEvent<HTMLDivElement>) => void;

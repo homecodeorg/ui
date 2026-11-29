@@ -28,6 +28,7 @@ export function FoldedLine({
   onFoldedChange,
   onScrollInnerRef,
   hideFoldButton = false,
+  foldButtonOnHover = false,
   showChevron = true,
   onScrollInner,
   contentScrolling = true,
@@ -98,7 +99,9 @@ export function FoldedLine({
         {showChevron && <Icon type="chevronDown" className={S.chevron} />}
       </div>
       {!isFolded && children && (
-        <div className={S.content}>
+        <div
+          className={cn(S.content, foldButtonOnHover && S.foldOnHover)}
+        >
           <FoldedLineActionsProvider registerAction={registerAction}>
             {contentScrolling ? (
               <Scroll
@@ -121,6 +124,7 @@ export function FoldedLine({
               {!hideFoldButton && (
                 <Button
                   size="xs"
+                  className={S.foldButton}
                   onClick={e => {
                     e.stopPropagation();
                     setFolded(true);

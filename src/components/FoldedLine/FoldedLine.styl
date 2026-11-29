@@ -154,3 +154,17 @@
 
   & > button
     backdrop-filter blur(10px)
+
+// Fold appears only while this block's own content is hovered (not a nested
+// FoldedLine's) or has keyboard focus. Touch screens keep it visible.
+@media (hover: hover)
+  .foldOnHover
+    > .actions > .foldButton
+      opacity 0
+      pointer-events none
+      transition opacity 0.1s ease-out
+
+    &:hover:not(:has(.foldOnHover:hover)) > .actions > .foldButton
+    &:focus-within > .actions > .foldButton
+      opacity 1
+      pointer-events auto
