@@ -16,6 +16,16 @@ export default () => (
 
     <br />
 
+    <FoldedLine
+      trigger="Fold button on hover"
+      defaultFolded={false}
+      foldButtonOnHover
+    >
+      <p>Fold stays hidden until you hover this block (always shown on touch).</p>
+    </FoldedLine>
+
+    <br />
+
     <FoldedLine trigger="Starts folded">
       <p>Long body sits in a scroll area when contentScrolling is on.</p>
       <p>Second paragraph to show overflow.</p>
