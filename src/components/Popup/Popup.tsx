@@ -137,6 +137,11 @@ export class Popup extends Component<T.Props, T.State> {
       isOpen ? this.open() : this.close();
     }
 
+    // The trigger offset and the content's side follow the direction prop.
+    if (this.props.direction !== prevProps.direction && this.state.isOpen) {
+      this.updateTriggerBounds();
+    }
+
     const justOpened =
       !prevState.isOpen &&
       this.state.isOpen &&
@@ -151,6 +156,9 @@ export class Popup extends Component<T.Props, T.State> {
       this.state.triggerBounds !== null;
 
     if (justOpened || triggerBoundsCommitted) {
+      // Fit it to the boundary before the first paint, so it never shows in
+      // one place and then jumps; the rAF pass catches late layout.
+      this.computeBoundaryShift();
       this.scheduleComputeShift();
     }
   }
@@ -216,27 +224,29 @@ export class Popup extends Component<T.Props, T.State> {
     this.updateBoundsThrottled();
   }
 
-  updateBoundsThrottled = throttle(
-    () => {
-      const trigger = this.triggerElem.current;
-      const offset = this.props.offset || {};
-      const n = (num: number) => num || 0;
-      const bounds = {
-        minHeight: trigger.offsetHeight - n(offset.top) - n(offset.bottom),
-        minWidth: trigger.offsetWidth - n(offset.left) - n(offset.right),
-        ...getCoords(trigger, this.props.direction, this.props.offset),
-      };
+  /** Where the content anchors: the trigger's box, read now. */
+  updateTriggerBounds = () => {
+    const trigger = this.triggerElem.current;
+    if (!trigger) return;
+    const offset = this.props.offset || {};
+    const n = (num: number) => num || 0;
+    const bounds = {
+      minHeight: trigger.offsetHeight - n(offset.top) - n(offset.bottom),
+      minWidth: trigger.offsetWidth - n(offset.left) - n(offset.right),
+      ...getCoords(trigger, this.props.direction, this.props.offset),
+    };
 
-      Object.entries(bounds).forEach(([key, value]) => {
-        this.triggerElem.current.style[key] = value;
-      });
+    Object.entries(bounds).forEach(([key, value]) => {
+      trigger.style[key] = value;
+    });
 
-      this.setState({ triggerBounds: bounds });
-      this.scheduleComputeShift();
-    },
-    200,
-    { trailing: true }
-  );
+    this.setState({ triggerBounds: bounds });
+    this.scheduleComputeShift();
+  };
+
+  updateBoundsThrottled = throttle(this.updateTriggerBounds, 200, {
+    trailing: true,
+  });
 
   scheduleComputeShift() {
     if (!isBrowser) return;
@@ -292,7 +302,7 @@ export class Popup extends Component<T.Props, T.State> {
     wrapper: HTMLElement,
     fitWidth: number | null,
     bounds: H.ClientRectEdges
-  ): { rect: DOMRect; maxWidth: number | null } {
+  ): { rect: DOMRectReadOnly; maxWidth: number | null } {
     const transform = wrapper.style.transform;
     const maxWidth = el.style.maxWidth;
     const overflowX = el.style.overflowX;
@@ -304,7 +314,7 @@ export class Popup extends Component<T.Props, T.State> {
     el.style.overflowY = '';
     void wrapper.offsetHeight;
 
-    let rect = el.getBoundingClientRect();
+    let rect = this.openedRect(el, wrapper);
 
     const shouldClamp =
       fitWidth !== null &&
@@ -315,7 +325,7 @@ export class Popup extends Component<T.Props, T.State> {
       el.style.overflowX = 'auto';
       el.style.overflowY = 'hidden';
       void el.offsetHeight;
-      rect = el.getBoundingClientRect();
+      rect = this.openedRect(el, wrapper);
     }
 
     wrapper.style.transform = transform;
@@ -324,6 +334,36 @@ export class Popup extends Component<T.Props, T.State> {
     el.style.overflowY = overflowY;
 
     return { rect, maxWidth: shouldClamp ? fitWidth : null };
+  }
+
+  /**
+   * The content's box once its open animation ends. Read from layout, not
+   * getBoundingClientRect: while it opens, its scale transform (0.5 → 1)
+   * makes it look half its size, and the fit came out wrong, then moved.
+   */
+  openedRect(el: HTMLDivElement, wrapper: HTMLElement): DOMRectReadOnly {
+    const base = wrapper.getBoundingClientRect();
+    const width = el.offsetWidth;
+    const height = el.offsetHeight;
+    const [axis, float] = (this.props.direction || '').split('-');
+    const vertical = axis === 'top' || axis === 'bottom';
+    const horizontal = axis === 'left' || axis === 'right';
+    // `float-middle` centers it with translate(-50%) on the cross axis.
+    const dx = !float && vertical ? -width / 2 : 0;
+    const dy = !float && horizontal ? -height / 2 : 0;
+    const left = base.left + el.offsetLeft + dx;
+    const top = base.top + el.offsetTop + dy;
+    return {
+      x: left,
+      y: top,
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      toJSON: () => ({}),
+    };
   }
 
   setBoundaryFit(boundaryFit: H.BoundaryFit) {
@@ -535,7 +575,9 @@ export class Popup extends Component<T.Props, T.State> {
     if (this.state.isOpen || this.isOpening) return;
     this.isOpening = true;
 
-    this.updateBounds();
+    // Not throttled: a resize shortly before (e.g. on mount) would leave the
+    // content anchored to an old trigger position for up to 200 ms.
+    if (this.containerElem) this.updateTriggerBounds();
     this.subscribeSizeChange();
     this.subscribeScroll();
     this.setState({
@@ -673,7 +715,6 @@ export class Popup extends Component<T.Props, T.State> {
       isOpen,
       isContentVisible,
       animating,
-      direction,
       triggerBounds,
       rootPopupId,
       boundaryFit,
@@ -690,6 +731,7 @@ export class Popup extends Component<T.Props, T.State> {
     );
 
     const trigger = this.triggerElem.current;
+    const direction = this.props.direction || this.state.direction || '';
     const [axis, float] = direction.split('-');
     const classes = cn(
       S.content,
