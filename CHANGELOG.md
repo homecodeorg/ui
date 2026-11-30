@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.4](https://github.com/homecodeorg/ui/compare/v5.22.3...v5.22.4) (2026-11-30)
+
+
+### Features
+
+* **theme:** let apps restyle control radii through CSS variables ([#55](https://github.com/homecodeorg/ui/issues/55)) ([c564bff](https://github.com/homecodeorg/ui/commit/c564bff816514af57db59ff8de1d1af63aa82532))
+
+
+### Bug Fixes
+
+* **popup:** place the content before its first paint, no jump on open ([#56](https://github.com/homecodeorg/ui/issues/56)) ([905ff98](https://github.com/homecodeorg/ui/commit/905ff986893664f0932ed92961c5b7b0253854bd))
+
 ### [5.22.3](https://github.com/homecodeorg/ui/compare/v5.22.2...v5.22.3) (2026-11-30)
 
 
