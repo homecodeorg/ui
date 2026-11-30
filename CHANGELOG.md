@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.3](https://github.com/homecodeorg/ui/compare/v5.22.2...v5.22.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **PromptComposer:** show `code` as inline code and keep the backticks ([#54](https://github.com/homecodeorg/ui/issues/54)) ([7946f0c](https://github.com/homecodeorg/ui/commit/7946f0c07721f78b97a4c29f6d3b0c2564803f5f))
+
 ### [5.22.2](https://github.com/homecodeorg/ui/compare/v5.22.1...v5.22.2) (2026-11-30)
 
 
