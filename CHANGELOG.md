@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.2](https://github.com/homecodeorg/ui/compare/v5.22.1...v5.22.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **FormattedText:** wrap text runs in spans so WebKit paints highlights ([#53](https://github.com/homecodeorg/ui/issues/53)) ([082b8b1](https://github.com/homecodeorg/ui/commit/082b8b1236d4af8c215266e822c91ad27d632a44))
+
 ### [5.22.1](https://github.com/homecodeorg/ui/compare/v5.22.0...v5.22.1) (2026-11-29)
 
 
