@@ -19,6 +19,7 @@ import {
   isInPromptBlock,
   promptBlocksDoc,
 } from '../../tiptap/prompt-blocks';
+import { createInlineCodeHighlightExtension } from '../../tiptap/inline-code';
 import {
   NonInclusiveLink,
   createLinkHighlightExtension,
@@ -208,6 +209,9 @@ export function usePromptComposerEditor({
         bulletList: false, // createPromptBlocksExtension brings its own
         orderedList: false,
         blockquote: { HTMLAttributes: { class: S.promptComposerQuote } },
+        // The code mark drops the backticks from getText(); inline code is
+        // shown by createInlineCodeHighlightExtension instead.
+        code: false,
         codeBlock: false,
         horizontalRule: false,
         link: false,
@@ -219,6 +223,10 @@ export function usePromptComposerEditor({
         emptyNodeClass: S.promptComposerEmptyNode,
       }),
       createLinkHighlightExtension(S.promptComposerLink),
+      createInlineCodeHighlightExtension({
+        code: S.promptComposerCode,
+        tick: S.promptComposerCodeTick,
+      }),
       ...createPromptBlocksExtension({
         quoteClassName: S.promptComposerQuote,
         listClassName: S.promptComposerList,

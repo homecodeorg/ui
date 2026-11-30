@@ -42,6 +42,18 @@ INPUT_MAX_HEIGHT = 200px
     .promptComposerLink
       color var(--link-color)
 
+    // Same look as FormattedText's inline code in sent messages.
+    .promptComposerCode
+      font-family monospace
+      font-size 90%
+      padding 1px 4px
+      border-radius 3px
+      background-color var(--decent-color-alpha-400)
+      box-shadow 0 1px 1px var(--accent-color-alpha-50), inset 0 1px 1px var(--decent-color-alpha-500)
+
+    .promptComposerCodeTick
+      opacity .35
+
     a
       color var(--link-color)
       &:hover
