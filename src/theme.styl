@@ -155,26 +155,31 @@ $borderRadiusM = 6px
 $borderRadiusL = 8px
 $borderRadiusXL = 10px
 
+// Radii read two optional CSS variables, so an app can restyle them without a rebuild:
+// --radius-scale multiplies every size-based radius (default 1), and
+// --round-radius-<size> replaces the radius of `round` controls of that size
+// (default: half the control height, a pill). Unset, both give the old values.
 borderRadiusSize(size, multiplier = 1)
   if size == 'xs'
-    border-radius 'calc(%s * 1.5 * %s)' % ($borderRadiusXS multiplier)
+    border-radius 'calc(var(--radius-scale, 1) * %s * 1.5 * %s)' % ($borderRadiusXS multiplier)
   if size == 's'
-    border-radius 'calc(%s * 1.5 * %s)' % ($borderRadiusS multiplier)
+    border-radius 'calc(var(--radius-scale, 1) * %s * 1.5 * %s)' % ($borderRadiusS multiplier)
   if size == 'm'
-    border-radius 'calc(%s * 1.5 * %s)' % ($borderRadiusM multiplier)
+    border-radius 'calc(var(--radius-scale, 1) * %s * 1.5 * %s)' % ($borderRadiusM multiplier)
   if size == 'l'
-    border-radius 'calc(%s * 1.5 * %s)' % ($borderRadiusL multiplier)
+    border-radius 'calc(var(--radius-scale, 1) * %s * 1.5 * %s)' % ($borderRadiusL multiplier)
   if size == 'xl'
-    border-radius 'calc(%s * 1.5 * %s)' % ($borderRadiusXL multiplier)
+    border-radius 'calc(var(--radius-scale, 1) * %s * 1.5 * %s)' % ($borderRadiusXL multiplier)
 
-borderRadiusRoundSize(size)
+// Pill radius of a `round` control. themable false keeps a true circle (radio dots).
+borderRadiusRoundSize(size, themable = true)
   if size == 'xs'
-    border-radius 'calc(%s / 2)' % $controlSizeXS
+    border-radius themable ? 'var(--round-radius-xs, calc(%s / 2))' % $controlSizeXS : 'calc(%s / 2)' % $controlSizeXS
   if size == 's'
-    border-radius 'calc(%s / 2)' % $controlSizeS
+    border-radius themable ? 'var(--round-radius-s, calc(%s / 2))' % $controlSizeS : 'calc(%s / 2)' % $controlSizeS
   if size == 'm'
-    border-radius 'calc(%s / 2)' % $controlSizeM
+    border-radius themable ? 'var(--round-radius-m, calc(%s / 2))' % $controlSizeM : 'calc(%s / 2)' % $controlSizeM
   if size == 'l'
-    border-radius 'calc(%s / 2)' % $controlSizeL
+    border-radius themable ? 'var(--round-radius-l, calc(%s / 2))' % $controlSizeL : 'calc(%s / 2)' % $controlSizeL
   if size == 'xl'
-    border-radius 'calc(%s / 2)' % $controlSizeXL
+    border-radius themable ? 'var(--round-radius-xl, calc(%s / 2))' % $controlSizeXL : 'calc(%s / 2)' % $controlSizeXL
