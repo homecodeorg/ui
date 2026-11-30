@@ -450,25 +450,34 @@ export function FormattedText({
     };
   };
 
+  const nodes = applyInjectors(text, [
+    injectTables,
+    injectCodeBlock,
+    ...(injectors ?? []),
+    injectPrettyJson,
+    // After code, so a `> ` line inside a code block stays code.
+    ...(quotes ? [injectQuote] : []),
+    injectHeading,
+    injectLines,
+    injectLinks,
+    injectBold,
+    injectItalic,
+    injectBullet,
+    injectNumbered,
+    injectButtons,
+    ...(breaks ? [injectBreaks] : []),
+  ]);
+
+  // Each text run gets its own <span>. Bare text beside a block (a heading,
+  // a bullet, a table) sits in an anonymous block box, and WebKit (Safari,
+  // the macOS app) paints no CSS Custom Highlight (`::highlight()`) there:
+  // only the text inside elements was highlighted.
   return (
     <div className={className}>
-      {applyInjectors(text, [
-        injectTables,
-        injectCodeBlock,
-        ...(injectors ?? []),
-        injectPrettyJson,
-        // After code, so a `> ` line inside a code block stays code.
-        ...(quotes ? [injectQuote] : []),
-        injectHeading,
-        injectLines,
-        injectLinks,
-        injectBold,
-        injectItalic,
-        injectBullet,
-        injectNumbered,
-        injectButtons,
-        ...(breaks ? [injectBreaks] : []),
-      ])}
+      {nodes.map((node, i) => {
+        if (typeof node !== 'string') return node;
+        return node ? <span key={`t${i}`}>{node}</span> : null;
+      })}
     </div>
   );
 }

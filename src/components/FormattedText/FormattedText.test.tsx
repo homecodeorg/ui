@@ -97,14 +97,32 @@ Continue? [choice:yes|Yes] [choice:no|No]
       <FormattedText text={'First paragraph.\n\nSecond paragraph.'} />
     );
     const root = container.firstElementChild as HTMLElement;
-    const textNodes = Array.from(root.childNodes)
-      .filter(n => n.nodeType === Node.TEXT_NODE)
+    const textNodes = Array.from(root.children)
+      .filter(n => n.tagName === 'SPAN')
       .map(n => n.textContent);
 
     expect(root.querySelectorAll('br').length).toBeGreaterThanOrEqual(2);
     expect(
       textNodes.some(t => t?.includes('First') && t.includes('Second'))
     ).toBe(false);
+  });
+
+  test('wraps text runs in spans, so no bare text sits beside a block', () => {
+    // WebKit paints no ::highlight() on text in an anonymous block box.
+    const { container } = render(
+      <FormattedText
+        text={'Intro line\n## Heading\n- **Bold:** plain text\nOutro'}
+      />
+    );
+    const root = container.firstElementChild as HTMLElement;
+    const bareText = Array.from(root.childNodes).filter(
+      n => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()
+    );
+
+    expect(bareText).toHaveLength(0);
+    expect(root.querySelector('h2')).toHaveTextContent('Heading');
+    expect(root.textContent).toContain('Intro line');
+    expect(root.textContent).toContain('plain text');
   });
 
   test('app http URLs become //app paths (router root), not current-route relative', () => {
@@ -163,8 +181,8 @@ Result: {"ok":true,"count":3}
 `;
     const { container } = render(<FormattedText text={text} />);
     const root = container.firstElementChild as HTMLElement;
-    const textNodes = Array.from(root.childNodes)
-      .filter(n => n.nodeType === Node.TEXT_NODE)
+    const textNodes = Array.from(root.children)
+      .filter(n => n.tagName === 'SPAN')
       .map(n => n.textContent ?? '');
 
     expect(container.querySelector(`.${S.line}`)).toBeInTheDocument();
