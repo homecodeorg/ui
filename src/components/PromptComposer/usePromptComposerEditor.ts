@@ -40,6 +40,7 @@ import {
   safePromptComposerEditorText,
   syncPromptComposerHeight,
 } from './PromptComposer.helpers';
+import { promptComposerEnterAction } from './promptComposerEnter';
 import { PROMPT_COMPOSER_EMPTY_DOC } from './promptComposerDoc';
 
 export type UsePromptComposerEditorOptions = {
@@ -302,25 +303,30 @@ export function usePromptComposerEditor({
 
   const handleEditorKeyDown = useCallback(
     (_view: unknown, event: KeyboardEvent) => {
-      if (event.key !== 'Enter' || event.shiftKey) return false;
-
-      if (!allowEnterSubmitRef.current) return false;
-      if (suggestionOpenCountRef.current > 0) return false;
+      if (event.key !== 'Enter') return false;
 
       const activeEditor = editorRef.current;
       if (!activeEditor) return false;
 
       const currentText = activeEditor.getText();
-      // In a list or a quote being typed, Enter adds the next line.
-      const hasNewlines =
-        currentText.includes('\n') || isInPromptBlock(activeEditor.state);
-      const isModEnter = event.metaKey || event.ctrlKey;
-
-      // Single line: Enter submits. Multiline: Enter inserts a line; Cmd/Ctrl+Enter submits.
-      if (hasNewlines ? !isModEnter : isModEnter) return false;
+      const isModKey = event.metaKey || event.ctrlKey;
+      const action = promptComposerEnterAction({
+        shiftKey: event.shiftKey,
+        modKey: isModKey,
+        allowEnterSubmit: !!allowEnterSubmitRef.current,
+        suggestionOpen: suggestionOpenCountRef.current > 0,
+        // In a list or a quote being typed, Enter adds the next line.
+        multiline:
+          currentText.includes('\n') || isInPromptBlock(activeEditor.state),
+      });
+      if (action === 'pass') return false;
 
       if (!currentText.trim() && attachmentsCountRef.current === 0) {
-        return false;
+        // Nothing to send. Cmd/Ctrl+Enter must still not fall through to the
+        // editor's own Mod-Enter hard break.
+        if (!isModKey) return false;
+        event.preventDefault();
+        return true;
       }
 
       event.preventDefault();
