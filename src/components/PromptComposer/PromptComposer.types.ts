@@ -34,12 +34,12 @@ export type Props = Omit<
   attachmentsCount?: number;
   /**
    * When true (desktop default), Enter submits if content has no newlines yet;
-   * once newlines exist, Enter inserts another line and Cmd/Ctrl+Enter submits.
-   * Shift+Enter always inserts a newline. Mobile usually sets false so Enter
-   * always inserts a newline.
+   * once newlines exist, Enter inserts another line. Cmd/Ctrl+Enter always
+   * submits, whatever this flag is. Shift+Enter always inserts a newline.
+   * Mobile usually sets false so Enter always inserts a newline.
    */
   allowEnterSubmit?: boolean;
-  /** Called when user presses Enter (or Cmd/Ctrl+Enter when multiline) to submit. */
+  /** Called when user presses Enter (single line) or Cmd/Ctrl+Enter to submit. */
   onSubmit?: (text: string, editor: Editor) => void;
   /** Called on every transaction with plain text value. */
   onChange?: (text: string, editor: Editor) => void;
