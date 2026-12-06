@@ -179,6 +179,19 @@ export function fitRectToBoundary(
   };
 }
 
+type TriggerBounds = Record<string, number>;
+
+export function sameBounds(
+  a: TriggerBounds | null | undefined,
+  b: TriggerBounds
+): boolean {
+  if (!a) return false;
+  const keys = Object.keys(b);
+  return (
+    keys.length === Object.keys(a).length && keys.every(k => a[k] === b[k])
+  );
+}
+
 export function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;

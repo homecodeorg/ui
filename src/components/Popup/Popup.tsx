@@ -3,6 +3,7 @@ import * as T from './Popup.types';
 import * as resizeObserver from 'uilib/tools/resizeObserver';
 
 import { Component, createRef } from 'react';
+import { flushSync } from 'react-dom';
 
 import { Paranja } from 'uilib/components/Paranja/Paranja';
 import { Portal } from 'uilib/components/Portal/Portal';
@@ -34,8 +35,10 @@ export class Popup extends Component<T.Props, T.State> {
       this.unsubscribeSizeChange();
       this.subscribeSizeChange();
 
+      // Runs during React's commit, where flushSync can't flush: a plain
+      // state update commits before paint here anyway.
       if (this.state.isOpen) {
-        this.updateBounds();
+        this.updateTriggerBounds();
       }
     }
   };
@@ -148,14 +151,20 @@ export class Popup extends Component<T.Props, T.State> {
       this.state.isContentVisible &&
       Boolean(this.containerElem);
 
-    const triggerBoundsCommitted =
+    const triggerBoundsChanged =
       this.state.isOpen &&
       this.state.isContentVisible &&
       Boolean(this.containerElem) &&
-      prevState.triggerBounds === null &&
+      prevState.triggerBounds !== this.state.triggerBounds &&
       this.state.triggerBounds !== null;
 
-    if (justOpened || triggerBoundsCommitted) {
+    // The trigger can change in the same commit that opens the popup (a
+    // select showing a longer label while open). Read it again now, or the
+    // content anchors to where the trigger was before; the update re-renders
+    // before paint and fits it below.
+    if (justOpened && this.updateTriggerBounds()) return;
+
+    if (justOpened || triggerBoundsChanged) {
       // Fit it to the boundary before the first paint, so it never shows in
       // one place and then jumps; the rAF pass catches late layout.
       this.computeBoundaryShift();
@@ -179,7 +188,11 @@ export class Popup extends Component<T.Props, T.State> {
     // capture listeners that kept calling close/onClose after portal remounts.
     document.removeEventListener('pointerdown', this.onDocPointerDown, true);
     document.removeEventListener('pointerup', this.onDocPointerUp, true);
-    document.removeEventListener('pointercancel', this.onDocPointerCancel, true);
+    document.removeEventListener(
+      'pointercancel',
+      this.onDocPointerCancel,
+      true
+    );
     document.removeEventListener('keydown', this.onDocKeyDown, true);
     document.removeEventListener('keyup', this.onDocKeyUp);
 
@@ -216,18 +229,28 @@ export class Popup extends Component<T.Props, T.State> {
     resizeObserver.unobserve(this.containerElem);
   }
 
+  /**
+   * Re-anchor and re-fit the open content in the frame the trigger or the
+   * content changed size. Resize observers run after layout and before paint,
+   * and flushSync commits the new position there, so it is never painted at
+   * the old one first (it used to wait up to 200 ms, then two more frames).
+   */
   updateBounds() {
-    if (!this.containerElem) return;
+    if (!this.containerElem || !this.triggerElem.current) return;
+    if (!this.state.isOpen || !this.state.isContentVisible) return;
 
-    if (!this.triggerElem.current) return;
-
-    this.updateBoundsThrottled();
+    flushSync(() => {
+      if (!this.updateTriggerBounds()) this.computeBoundaryShift();
+    });
   }
 
-  /** Where the content anchors: the trigger's box, read now. */
-  updateTriggerBounds = () => {
+  /**
+   * Where the content anchors: the trigger's box, read now. Returns false
+   * when it is where the content already anchors.
+   */
+  updateTriggerBounds = (): boolean => {
     const trigger = this.triggerElem.current;
-    if (!trigger) return;
+    if (!trigger) return false;
     const offset = this.props.offset || {};
     const n = (num: number) => num || 0;
     const bounds = {
@@ -236,17 +259,12 @@ export class Popup extends Component<T.Props, T.State> {
       ...getCoords(trigger, this.props.direction, this.props.offset),
     };
 
-    Object.entries(bounds).forEach(([key, value]) => {
-      trigger.style[key] = value;
-    });
+    if (H.sameBounds(this.state.triggerBounds, bounds)) return false;
 
     this.setState({ triggerBounds: bounds });
     this.scheduleComputeShift();
+    return true;
   };
-
-  updateBoundsThrottled = throttle(this.updateTriggerBounds, 200, {
-    trailing: true,
-  });
 
   scheduleComputeShift() {
     if (!isBrowser) return;
