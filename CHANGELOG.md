@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.5](https://github.com/homecodeorg/ui/compare/v5.22.4...v5.22.5) (2026-12-07)
+
+
+### Bug Fixes
+
+* **popup:** re-anchor in the same frame the trigger or content resizes ([#58](https://github.com/homecodeorg/ui/issues/58)) ([df424f5](https://github.com/homecodeorg/ui/commit/df424f5f7c35e6a6f3a4322cf67c403288908a79))
+* **PromptComposer:** Cmd/Ctrl+Enter always submits, never adds a line ([#57](https://github.com/homecodeorg/ui/issues/57)) ([0d4e913](https://github.com/homecodeorg/ui/commit/0d4e913129cef253444af1be579db920c52ad7df))
+
 ### [5.22.4](https://github.com/homecodeorg/ui/compare/v5.22.3...v5.22.4) (2026-11-30)
 
 
