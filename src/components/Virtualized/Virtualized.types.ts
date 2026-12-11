@@ -20,6 +20,18 @@ export type State = IndexesType & {
   id: string;
   height: number;
   isFreezed: boolean;
+  // bumped when measured row heights change (dynamicHeight)
+  heightsVersion: number;
+};
+
+export type ItemKey = string | number;
+
+// Row at the top of the viewport: `offset` is how many px the viewport top is
+// below that row's top.
+export type Anchor = {
+  index: number;
+  key: ItemKey;
+  offset: number;
 };
 
 type RenderProps = ComponentType & {
@@ -30,12 +42,16 @@ type RenderProps = ComponentType & {
 
 type GetItemPropsParams = {
   index: number;
+  // top of the row from the start of the list, without offsetBefore
+  offset: number;
   offsetBefore?: number;
   offsetAfter?: number;
 };
 
 type ScrollCallbackState = IndexesType & {
   scrollTop: number;
+  // only with dynamicHeight
+  anchor?: Anchor | null;
 };
 
 export type Props = Readonly<DefaultProps> &
@@ -47,7 +63,24 @@ export type Props = Readonly<DefaultProps> &
     // This is used to calculate the viewport dimensions and to handle scroll events.
     wrapElem: Element | null;
     // height of each item in the list.
+    //
+    // With dynamicHeight it is the default (minimum) height of rows that are
+    // not measured yet.
     itemHeight: number;
+    // rows have different heights: each rendered row is wrapped in a
+    // positioned element that is measured with a ResizeObserver. renderItem
+    // then gets the props without the positioning style.
+    dynamicHeight?: boolean;
+    // stable key of the row at `index` (e.g. a message id). Measured heights
+    // are kept by key, and when itemsCount/totalCount/id change the row at the
+    // top of the viewport stays in place (e.g. after prepending older rows).
+    getItemKey?: (index: number) => ItemKey;
+    // dynamicHeight: open with the row `key` at `offset` px above the viewport
+    // top. Rows above it count at itemHeight until they are measured.
+    initialAnchor?: { key: ItemKey; offset?: number };
+    // dynamicHeight: keep the scroll at the bottom when it was there before
+    // rows grew or were added (e.g. a streamed reply).
+    stickToBottom?: boolean;
     // Number of items to be rendered in the list.
     itemsCount: number;
     // total number of items in the list

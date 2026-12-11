@@ -36,6 +36,7 @@ class List extends Component<Props> {
   contentBeforeElem;
   contentAfterElem;
   timers = Time.create();
+  virtualized = createRef<Virtualized>();
   unsubscribeContentBeforeResize;
 
   constructor(props) {
@@ -110,14 +111,23 @@ class List extends Component<Props> {
     return props;
   }
 
-  getItemProps = ({ index, offsetBefore, offsetAfter }) => {
-    const { itemHeight } = this.props;
+  getItemProps = ({ offset, offsetBefore }) => ({
+    className: S.item,
+    style: { top: zero(offsetBefore) + offset },
+  });
 
-    return {
-      className: S.item,
-      style: { top: zero(offsetBefore) + index * itemHeight },
-    };
-  };
+  /** Row at the top of the viewport (dynamicHeight). */
+  getAnchor() {
+    return this.virtualized.current?.getAnchor() ?? null;
+  }
+
+  scrollToIndex(index: number, offset = 0) {
+    this.virtualized.current?.scrollToIndex(index, offset);
+  }
+
+  scrollToKey(key: T.ItemKey, offset = 0) {
+    return this.virtualized.current?.scrollToKey(key, offset) ?? false;
+  }
 
   onWrapRef = (ref: Element) => {
     if (!ref) return;
@@ -202,6 +212,7 @@ class List extends Component<Props> {
   render() {
     return (
       <Virtualized
+        ref={this.virtualized}
         {...this.getProps()}
         wrapElem={this.wrapElem}
         getItemProps={this.getItemProps}
