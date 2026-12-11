@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import cn from 'classnames';
 
 import { Scroll } from 'uilib/components/Scroll/Scroll';
@@ -12,7 +13,7 @@ type Props = ListProps & {
   scrollProps: Omit<ScrollProps, 'children'>;
 };
 
-export default function ListScroll({ scrollProps, ...rest }: Props) {
+function ListScroll({ scrollProps, ...rest }: Props, ref) {
   const innerClassName = cn(
     scrollProps.x && S.x,
     scrollProps.y && S.y,
@@ -25,6 +26,7 @@ export default function ListScroll({ scrollProps, ...rest }: Props) {
 
   return (
     <List
+      ref={ref}
       {...rest}
       customWrapElem={{
         // @ts-ignore
@@ -36,3 +38,6 @@ export default function ListScroll({ scrollProps, ...rest }: Props) {
     />
   );
 }
+
+// ref gives List's getAnchor / scrollToIndex / scrollToKey
+export default forwardRef<List, Props>(ListScroll);

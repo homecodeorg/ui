@@ -10,6 +10,7 @@ import finite from '!!raw-loader!./Finite';
 import finiteScroll from '!!raw-loader!./FiniteScroll';
 import initialTotal from '!!raw-loader!./InitialTotal';
 import contentBefore from '!!raw-loader!./ContentBefore';
+import dynamic from '!!raw-loader!./Dynamic';
 
 const name = 'Virtualized';
 const Docs = () => (
@@ -43,6 +44,7 @@ const examples = [
         code: initialTotal,
       },
       { id: 'contentBefore', label: 'Content before', code: contentBefore },
+      { id: 'dynamic', label: 'Dynamic heights', code: dynamic },
     ],
   },
 ];
