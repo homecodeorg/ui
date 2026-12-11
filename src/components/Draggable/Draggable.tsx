@@ -4,7 +4,7 @@ import { throttle } from 'uilib/tools';
 
 import { Component } from 'react';
 import S from './Draggable.styl';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 import cn from 'classnames';
 import { createStore } from 'justorm/react';
 

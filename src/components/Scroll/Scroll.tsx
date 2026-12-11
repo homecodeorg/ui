@@ -8,7 +8,7 @@ import {
   useEffect,
 } from 'react';
 import cn from 'classnames';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 import { isTouch } from 'uilib/tools/dom';
 import * as resizeObserver from 'uilib/tools/resizeObserver';

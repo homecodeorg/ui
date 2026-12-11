@@ -7,6 +7,8 @@ import {
   ComponentType,
 } from 'react';
 
+import Time from 'timen';
+
 import { Spinner } from '../Spinner/Spinner';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
@@ -104,8 +106,7 @@ function useLazy(loader: T.Loader, id: string | undefined, delay: number) {
   useEffect(() => {
     if (!loading || delayPassed) return;
 
-    const timer = setTimeout(() => setDelayPassedFor(token), delay);
-    return () => clearTimeout(timer);
+    return Time.after(delay, () => setDelayPassedFor(token));
   }, [token, loading, delayPassed, delay]);
 
   const retry = useCallback(() => {

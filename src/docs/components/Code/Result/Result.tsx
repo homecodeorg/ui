@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import timen from 'uilib/tools/time';
+import timen from 'timen';
 import { LiveProvider, LiveEditor, LiveError, LivePreview } from 'react-live';
 import cn from 'classnames';
 import * as justorm from 'justorm/react';

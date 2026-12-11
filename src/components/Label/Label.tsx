@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import cn from 'classnames';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 import S from './Label.styl';
 import * as H from './Label.helpers';

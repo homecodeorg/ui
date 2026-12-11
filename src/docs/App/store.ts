@@ -1,5 +1,5 @@
 import { createStore } from 'justorm/react';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 const getRandomDegree = () => Math.random() * 360;
 let clearGradientTimeout;

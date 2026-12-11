@@ -80,7 +80,8 @@
     "linkifyjs": "^4.3.3",
     "moment": "^2.31.0",
     "nanoid": "^3.3.18",
-    "roddeh-i18n": "^1.2.1"
+    "roddeh-i18n": "^1.2.1",
+    "timen": "^0.1.0"
   },
   "peerDependencies": {
     "justorm": ">=3.0.0-beta-24",

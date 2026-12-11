@@ -1,6 +1,6 @@
 import React from 'react';
 import cn from 'classnames';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 import { getRandomImageUrl, getRandomItem } from 'docs/helpers';
 

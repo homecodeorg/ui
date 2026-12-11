@@ -1,4 +1,4 @@
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 import compare from 'compareq';
 import { addUniq, spliceWhere } from './array';
 import { pick } from './object';

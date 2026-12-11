@@ -1,5 +1,5 @@
 import { createStore } from 'justorm/react';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 import { spliceWhere } from 'uilib/tools/array';
 import { generateUID } from 'uilib/tools/uid';

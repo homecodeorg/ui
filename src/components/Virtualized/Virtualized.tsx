@@ -1,7 +1,7 @@
 import { Component, ReactNode } from 'react';
 import cn from 'classnames';
 import compare from 'compareq';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 import debounce from 'uilib/tools/debounce';
 import { pick } from 'uilib/tools/object';

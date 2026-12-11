@@ -1,4 +1,4 @@
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 type Params = { trailing?: boolean; skipFirst?: boolean };
 

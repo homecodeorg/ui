@@ -9,7 +9,7 @@ import { Paranja } from 'uilib/components/Paranja/Paranja';
 import { Portal } from 'uilib/components/Portal/Portal';
 import { config } from 'uilib/tools/config';
 import S from './Popup.styl';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 import cn from 'classnames';
 import { getCoords } from 'uilib/tools/dom';
 import { isBrowser } from 'uilib/tools/env';

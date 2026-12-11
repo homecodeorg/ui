@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import Time from 'uilib/tools/time';
+import Time from 'timen';
 
 import { useTheme } from 'uilib';
 

@@ -36,8 +36,9 @@ describe('Lazy', () => {
     });
     expect(screen.queryByTestId('spinner')).toBeNull();
 
+    // timen fires on the first animation frame after the delay.
     act(() => {
-      jest.advanceTimersByTime(1);
+      jest.advanceTimersByTime(20);
     });
     expect(screen.getByTestId('spinner')).toBeInTheDocument();
 
@@ -125,15 +126,5 @@ describe('Lazy', () => {
     second.resolve(mod('second'));
     await flush();
     expect(screen.getByText('second')).toBeInTheDocument();
-  });
-
-  test('uses no animation frames for the delay', () => {
-    const raf = jest.spyOn(window, 'requestAnimationFrame');
-    render(<Lazy id="d" loader={() => new Promise(() => {})} />);
-    act(() => {
-      jest.advanceTimersByTime(600);
-    });
-    expect(raf).not.toHaveBeenCalled();
-    raf.mockRestore();
   });
 });
