@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.6](https://github.com/homecodeorg/ui/compare/v5.22.5...v5.22.6) (2026-12-11)
+
+
+### Features
+
+* **Virtualized:** dynamic row heights ([#59](https://github.com/homecodeorg/ui/issues/59)) ([6f1bcdc](https://github.com/homecodeorg/ui/commit/6f1bcdce5aa83698a924eea888d0b3754ce37ad8))
+
+
+### Bug Fixes
+
+* **perf:** free Scroll DOM on unmount, end idle timers, Lazy fixes ([#60](https://github.com/homecodeorg/ui/issues/60)) ([88beabb](https://github.com/homecodeorg/ui/commit/88beabbb29fa2a46368eccf7448d92a4806848e6))
+
 ### [5.22.5](https://github.com/homecodeorg/ui/compare/v5.22.4...v5.22.5) (2026-12-07)
 
 
