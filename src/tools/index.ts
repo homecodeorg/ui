@@ -15,3 +15,4 @@ export { default as debounce } from './debounce';
 export { default as LS } from './localStorage';
 export * as resizeObserver from './resizeObserver';
 export * as queryParams from './queryParams';
+export * as time from './time';

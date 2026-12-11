@@ -6,7 +6,7 @@ import {
   RefObject,
 } from 'react';
 import { createStore } from 'justorm/react';
-import Time from 'timen';
+import Time from 'uilib/tools/time';
 import { number } from 'uilib/tools';
 import { omit } from 'uilib/tools/object';
 

@@ -6,7 +6,7 @@ import {
   useState,
 } from 'react';
 import { createStore } from 'justorm/react';
-import Time from 'timen';
+import Time from 'uilib/tools/time';
 import compare from 'compareq';
 import cn from 'classnames';
 import { Button } from 'uilib/components/Button/Button';

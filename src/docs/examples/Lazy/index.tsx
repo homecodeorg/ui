@@ -1,4 +1,4 @@
-import Time from 'timen';
+import Time from 'uilib/tools/time';
 import { Heading, Icon, Link } from 'uilib';
 import { ComponentLayout } from 'docs/components';
 

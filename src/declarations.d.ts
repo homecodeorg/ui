@@ -1,7 +1,6 @@
 declare module '*.png';
 declare module '*.json';
 declare module 'compareq';
-declare module 'timen';
 declare module 'nanoid';
 
 declare module 'helpers'; // examples of current component

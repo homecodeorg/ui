@@ -1,4 +1,4 @@
-import Time from 'timen';
+import Time from 'uilib/tools/time';
 import { Container, Button, Notifications, NotificationsStore } from 'uilib';
 
 const params = {

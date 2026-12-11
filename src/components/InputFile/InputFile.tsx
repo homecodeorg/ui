@@ -2,7 +2,7 @@ import { Component, createRef } from 'react';
 import { createStore } from 'justorm/react';
 import cn from 'classnames';
 import compare from 'compareq';
-import Time from 'timen';
+import Time from 'uilib/tools/time';
 
 import { Label } from 'uilib/components/Label/Label';
 import { Icon } from 'uilib/components/Icon/Icon';

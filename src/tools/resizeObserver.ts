@@ -1,14 +1,21 @@
-import Time from 'timen';
+import Time from 'uilib/tools/time';
 import compare from 'compareq';
 import { addUniq, spliceWhere } from './array';
 import { pick } from './object';
 import { isBrowser } from './env';
 
+type Listener = (...args: any[]) => void;
+
 const ITEMS = new Map();
-const NATIVE_OBSERVERS = new Map();
 const IS_NATIVE = isBrowser && 'ResizeObserver' in window;
 const TIMEOUT = 500;
 const SIZE_FIELDS = ['offsetWidth', 'offsetHeight'];
+
+// Native observers, one per element, kept in a WeakMap keyed by the element.
+// Nothing module-level holds the element, so one that is never unobserved can
+// still be garbage collected once it is gone from the DOM and from React.
+type NativeEntry = { observer: ResizeObserver; listeners: Listener[] };
+const NATIVE = new WeakMap<Element, NativeEntry>();
 
 function check() {
   ITEMS.forEach((item, elem) => {
@@ -28,16 +35,28 @@ function run() {
   if (ITEMS.size > 0) Time.after(TIMEOUT, check);
 }
 
-export function observe(elem, cb) {
+export function observe(elem, cb: Listener) {
   if (!elem) {
     console.warn('ResizeObserver: elem is not defined');
     return;
   }
 
   if (IS_NATIVE) {
-    const observer = new ResizeObserver(cb);
+    const entry = NATIVE.get(elem);
+
+    if (entry) {
+      addUniq(entry.listeners, cb);
+      return;
+    }
+
+    const listeners: Listener[] = [cb];
+    const observer = new ResizeObserver((entries, obs) => {
+      // Copy: a listener may unobserve while we iterate.
+      listeners.slice().forEach(fn => fn(entries, obs));
+    });
+
+    NATIVE.set(elem, { observer, listeners });
     observer.observe(elem);
-    NATIVE_OBSERVERS.set(elem, observer);
     return;
   }
 
@@ -56,19 +75,33 @@ export function observe(elem, cb) {
   if (ITEMS.size === 1) run();
 }
 
-export function unobserve(elem, cb?) {
+/**
+ * Stops calling `cb` on `elem` resizes. Without `cb`, removes every listener
+ * of `elem`. Pass the element itself, not a ref that may already be null.
+ */
+export function unobserve(elem, cb?: Listener) {
+  if (!elem) return;
+
   if (IS_NATIVE) {
-    const observer = NATIVE_OBSERVERS.get(elem);
-    if (!observer) return;
-    observer.unobserve(elem);
-    NATIVE_OBSERVERS.delete(elem);
+    const entry = NATIVE.get(elem);
+    if (!entry) return;
+
+    if (cb) spliceWhere(entry.listeners, cb);
+    if (cb && entry.listeners.length > 0) return;
+
+    NATIVE.delete(elem);
+    entry.observer.disconnect();
     return;
   }
 
   const data = ITEMS.get(elem);
 
-  if (!data || !cb || data.listeners.indexOf(cb) === -1) return;
+  if (!data) return;
 
-  if (data.listeners.length === 1) ITEMS.delete(elem);
-  else spliceWhere(data.listeners, cb);
+  if (!cb || (data.listeners.length === 1 && data.listeners[0] === cb)) {
+    ITEMS.delete(elem);
+    return;
+  }
+
+  spliceWhere(data.listeners, cb);
 }

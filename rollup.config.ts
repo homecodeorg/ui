@@ -47,7 +47,6 @@ const external = [
   'react',
   'react-dom',
   'moment',
-  'timen',
   'justorm',
   'compareq',
   'classnames',

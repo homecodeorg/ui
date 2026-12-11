@@ -1,4 +1,4 @@
-import Time from 'timen';
+import Time from 'uilib/tools/time';
 
 export default function debounce(
   fn: (...args: unknown[]) => any,

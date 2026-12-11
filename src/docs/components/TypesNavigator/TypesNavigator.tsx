@@ -145,9 +145,10 @@ export function TypesNavigator({ scope, type, inPopup }: Props) {
   }, []);
 
   useEffect(() => {
-    resizeObserver.observe(headerRef.current, onHeaderResize);
-    return () => resizeObserver.unobserve(headerRef.current);
-  });
+    const elem = headerRef.current;
+    resizeObserver.observe(elem, onHeaderResize);
+    return () => resizeObserver.unobserve(elem, onHeaderResize);
+  }, [onHeaderResize]);
 
   const excludeTypes = [cleanTypName(type)];
 
