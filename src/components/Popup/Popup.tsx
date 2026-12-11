@@ -48,6 +48,8 @@ export class Popup extends Component<T.Props, T.State> {
   openedByHover = false;
   pointerPressed = false;
   subscribedSizeChange = false;
+  observedTrigger: HTMLElement | null = null;
+  observedContainer: HTMLElement | null = null;
   pointerDownTarget = null;
   isPointerPressedInside = false;
   pressStartedOpen = false;
@@ -209,8 +211,11 @@ export class Popup extends Component<T.Props, T.State> {
     if (this.subscribedSizeChange) return;
     this.subscribedSizeChange = true;
 
-    resizeObserver.observe(this.triggerElem.current, this.onTriggerResize);
-    resizeObserver.observe(this.containerElem, this.onContainerResize);
+    // Keep the observed elements: refs may already be null on unsubscribe.
+    this.observedTrigger = this.triggerElem.current;
+    this.observedContainer = this.containerElem;
+    resizeObserver.observe(this.observedTrigger, this.onTriggerResize);
+    resizeObserver.observe(this.observedContainer, this.onContainerResize);
   }
 
   subscribeScroll() {
@@ -225,8 +230,10 @@ export class Popup extends Component<T.Props, T.State> {
 
   unsubscribeSizeChange() {
     this.subscribedSizeChange = false;
-    resizeObserver.unobserve(this.triggerElem.current);
-    resizeObserver.unobserve(this.containerElem);
+    resizeObserver.unobserve(this.observedTrigger, this.onTriggerResize);
+    resizeObserver.unobserve(this.observedContainer, this.onContainerResize);
+    this.observedTrigger = null;
+    this.observedContainer = null;
   }
 
   /**

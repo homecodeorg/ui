@@ -38,7 +38,10 @@ const STORE = createStore('notifications', {
 
     Time.after(C.ANIMATION_DURATION, () => (this.data[id].visible = true));
 
-    if (data.autoHide !== false) this.autoHide.push(id);
+    if (data.autoHide !== false) {
+      this.autoHide.push(id);
+      startWorker();
+    }
 
     return id;
   },
@@ -54,6 +57,7 @@ const STORE = createStore('notifications', {
     });
 
     this.paused = false;
+    startWorker();
   },
   close(id) {
     this.data[id].visible = false;
@@ -66,11 +70,20 @@ const STORE = createStore('notifications', {
   },
 });
 
-// worker
-Time.every(50, function tick() {
+// Worker: runs only while some notification waits to auto-hide, so an idle
+// page has no timer running.
+let stopWorker: (() => void) | null = null;
+
+function startWorker() {
+  if (!stopWorker) stopWorker = Time.every(50, tick);
+}
+
+function tick() {
   const { paused, autoHide, data } = STORE;
 
   if (paused || autoHide.length === 0) {
+    stopWorker?.();
+    stopWorker = null;
     return;
   }
 
@@ -82,7 +95,7 @@ Time.every(50, function tick() {
     item.visible = false;
     Time.after(C.ANIMATION_DURATION, () => STORE.remove(id));
   }
-});
+}
 
 export default STORE;
 export type NotificationsStore = typeof STORE;

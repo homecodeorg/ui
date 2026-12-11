@@ -372,31 +372,64 @@ export const Scroll = forwardRef<ScrollRef, T.Props>(function Scroll(
     [autoScrollApi.onDragEnd, dropScrollingState]
   );
 
-  useEffect(() => {
-    if (innerElemRef.current) {
-      // Initial update
-      updateAll();
+  // Latest callbacks for the observers below, so they subscribe once per
+  // element instead of on every render.
+  const updateAllRef = useRef(updateAll);
+  updateAllRef.current = updateAll;
+  const observeScrollHeightRef = useRef(observeScrollHeight);
+  observeScrollHeightRef.current = observeScrollHeight;
 
-      // Set up resize observer
-      resizeObserver.observe(innerElemRef.current, updateAll);
-      onInnerRef?.(innerElemRef.current);
+  useEffect(() => {
+    // Capture the element: React nulls the ref before this cleanup runs, and
+    // unobserving null would keep the element (and the whole subtree) alive.
+    const elem = innerElemRef.current;
+    if (!elem) return;
+
+    const onResize = () => updateAllRef.current();
+
+    updateAll();
+    resizeObserver.observe(elem, onResize);
+
+    // No native observers (old browsers, jsdom): poll the content size.
+    if (typeof ResizeObserver === 'undefined') {
+      const unsubscribe = Time.every(100, () =>
+        observeScrollHeightRef.current()
+      );
 
       return () => {
-        resizeObserver.unobserve(innerElemRef.current, updateAll);
+        resizeObserver.unobserve(elem, onResize);
+        unsubscribe();
       };
     }
-  }, [onInnerRef]); // Remove updateAll from dependencies
 
-  useEffect(() => {
-    const unsubscribeScrollHeightObserver = Time.every(
-      100,
-      observeScrollHeight
-    );
+    // The inner element keeps its own size when the content grows, so watch
+    // its children too, following added and removed ones.
+    const contentObserver = new ResizeObserver(onResize);
+    const childrenObserver = new MutationObserver(records => {
+      records.forEach(({ addedNodes, removedNodes }) => {
+        removedNodes.forEach(node => {
+          if (node instanceof Element) contentObserver.unobserve(node);
+        });
+        addedNodes.forEach(node => {
+          if (node instanceof Element) contentObserver.observe(node);
+        });
+      });
+      onResize();
+    });
+
+    Array.from(elem.children).forEach(child => contentObserver.observe(child));
+    childrenObserver.observe(elem, { childList: true });
 
     return () => {
-      unsubscribeScrollHeightObserver?.();
+      resizeObserver.unobserve(elem, onResize);
+      contentObserver.disconnect();
+      childrenObserver.disconnect();
     };
-  }, [observeScrollHeight]);
+  }, []);
+
+  useEffect(() => {
+    if (innerElemRef.current) onInnerRef?.(innerElemRef.current);
+  }, [onInnerRef]);
 
   useEvent({
     elem: document,

@@ -8910,10 +8910,10 @@ through@2, "through@>=2.2.7 <3":
   resolved "https://registry.yarnpkg.com/through/-/through-2.3.8.tgz#0dd4c9ffaabc357960b1b724115d7e0e86a2e1f5"
   integrity sha512-w89qg7PI8wAdvX60bMDP+bFoD5Dvhm9oLheFp5O4a2QF0cSBGsBX4qZmadPMvVqlLJBBci+WqGGOAPvcDeNSVg==
 
-timen@^0.1.0:
-  version "0.1.0"
-  resolved "https://registry.yarnpkg.com/timen/-/timen-0.1.0.tgz#28485a29d010e729491f2535ddc21b5060572a51"
-  integrity sha512-spPzqPl9a7kGU0WmYaywXZeq2Vo4ccMqxSoGOO6Bf4+w6iw6u//slbhUEBgzc1Skexaea2xUHe1GsXMroCQHuw==
+timen@^0.2.0:
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/timen/-/timen-0.2.0.tgz#db4fe53d185862ef3ba7832d04c2bf22e8b1c025"
+  integrity sha512-qXwcLRxS0qlAx76vgJL+gCQyF7SY+mpkjPBlFKFJTaZyTHe+3tygNNCIxkxeumBQaUhVXqS28K9WS+7VcGLlsQ==
 
 tiny-invariant@^1.3.1:
   version "1.3.3"
