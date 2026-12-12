@@ -125,9 +125,15 @@ export function FormattedText({
   const blankLinesAfter = (content: string, from: number) =>
     breaks ? 0 : content.slice(from).match(/^\s*/)![0].length;
 
-  /** A run of `> ` lines, grayed with a bar down its left side. */
+  /**
+   * A run of `> ` lines, grayed with a bar down its left side. The blank lines
+   * after it go with it: the quote is a block, so the text after it starts on
+   * the next line anyway, and a blank line there would only show as a gap.
+   */
   const injectQuote = (content: string): InjectionResult => {
-    const matches = content.match(/(?:^|\n)(>[^\n]*(?:\n>[^\n]*)*)(?:\n|$)/);
+    const matches = content.match(
+      /(?:^|\n)(>[^\n]*(?:\n>[^\n]*)*)(?:\n(?:[ \t]*\n)*|$)/
+    );
     if (!matches) return null;
     const lines = matches[1]
       .split('\n')
