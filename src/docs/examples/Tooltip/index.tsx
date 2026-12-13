@@ -3,6 +3,7 @@ import { ComponentLayout } from 'docs/components';
 
 import complex from '!!raw-loader!./Complex';
 import delay from '!!raw-loader!./Delay';
+import variants from '!!raw-loader!./Variants';
 import { TypesTable } from 'uilib/docs/components/TypesNavigator/TypesNavigator';
 
 import S from './styles.styl';
@@ -31,6 +32,7 @@ export default () => (
     examples={[
       { id: 'demo', label: 'Demo', code: complex },
       { id: 'delay', label: 'Delay', code: delay },
+      { id: 'variants', label: 'On buttons', code: variants },
     ]}
     scope={{ S }}
   />
