@@ -58,13 +58,31 @@ export function getTextStyleSource(triggerEl: HTMLElement): HTMLElement {
   return source;
 }
 
+// A plain tooltip sits on its own background, so it keeps its own color and
+// decoration: a primary Button's dark label or a link's underline made it
+// unreadable. Only the over-trigger tooltip, drawn exactly over the trigger's
+// text, copies everything.
+const OWN_LOOK_PROPS = new Set<string>([
+  'color',
+  'text-decoration-line',
+  'text-decoration-color',
+  'text-decoration-style',
+  'text-decoration-thickness',
+  'text-underline-offset',
+]);
+
+export const TOOLTIP_TEXT_STYLE_PROPS = TRIGGER_TEXT_STYLE_PROPS.filter(
+  prop => !OWN_LOOK_PROPS.has(prop)
+);
+
 export function applyTriggerTextStyles(
   contentEl: HTMLElement,
-  sourceEl: HTMLElement
+  sourceEl: HTMLElement,
+  props: readonly string[] = TRIGGER_TEXT_STYLE_PROPS
 ) {
   const computed = window.getComputedStyle(sourceEl);
 
-  for (const prop of TRIGGER_TEXT_STYLE_PROPS) {
+  for (const prop of props) {
     contentEl.style.setProperty(prop, computed.getPropertyValue(prop));
   }
 }

@@ -6,6 +6,7 @@ import {
   applyTriggerTextStyles,
   clearTriggerTextStyles,
   getTextStyleSource,
+  TOOLTIP_TEXT_STYLE_PROPS,
 } from './tooltipTextStyles';
 
 function isPopoverOpen(el: HTMLElement) {
@@ -76,7 +77,11 @@ const useSimplePositionSetup = ({
     };
 
     const show = () => {
-      applyTriggerTextStyles(tooltip, getTextStyleSource(trigger));
+      applyTriggerTextStyles(
+        tooltip,
+        getTextStyleSource(trigger),
+        TOOLTIP_TEXT_STYLE_PROPS
+      );
       tooltip.showPopover?.();
       positionTooltip();
     };
@@ -97,7 +102,11 @@ const useSimplePositionSetup = ({
 
     // New content while open: keep the trigger's font and re-center on the new size.
     if (isPopoverOpen(tooltip)) {
-      applyTriggerTextStyles(tooltip, getTextStyleSource(trigger));
+      applyTriggerTextStyles(
+        tooltip,
+        getTextStyleSource(trigger),
+        TOOLTIP_TEXT_STYLE_PROPS
+      );
       positionTooltip();
     }
 
