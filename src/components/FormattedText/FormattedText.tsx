@@ -132,7 +132,7 @@ export function FormattedText({
    */
   const injectQuote = (content: string): InjectionResult => {
     const matches = content.match(
-      /(?:^|\n)(>[^\n]*(?:\n>[^\n]*)*)(?:\n(?:[ \t]*\n)*|$)/
+      /(?:^|\n)(>[^\n]*(?:\n>[^\n]*)*)(?:\n(?:[ \t\r]*\n)*|$)/
     );
     if (!matches) return null;
     const lines = matches[1]

@@ -252,6 +252,14 @@ Result: {"ok":true,"count":3}
       expect(container.querySelectorAll('br')).toHaveLength(0);
     });
 
+    test('drops a Windows blank line after a quote too', () => {
+      const { container } = render(
+        <FormattedText quotes text={'> a passage\r\n\r\nwhat is this?'} />
+      );
+
+      expect(container.querySelectorAll('br')).toHaveLength(0);
+    });
+
     test('keeps the indent of the line after a quote', () => {
       const { container } = render(
         <FormattedText quotes breaks={false} text={'> a\n\n  b'} />
