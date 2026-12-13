@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.8](https://github.com/homecodeorg/ui/compare/v5.22.7...v5.22.8) (2026-12-13)
+
+
+### Bug Fixes
+
+* **VideoPlayer:** hide control bar when idle, even when paused ([#63](https://github.com/homecodeorg/ui/issues/63)) ([e8e8ab5](https://github.com/homecodeorg/ui/commit/e8e8ab536a2a539663b2d438edcfbc4b72e93c3d))
+
 ### [5.22.7](https://github.com/homecodeorg/ui/compare/v5.22.6...v5.22.7) (2026-12-13)
 
 
