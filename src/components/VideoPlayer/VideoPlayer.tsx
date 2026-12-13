@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import cn from 'classnames';
@@ -65,9 +66,11 @@ export function VideoPlayer({
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [isHovered, setIsHovered] = useState(false);
+  const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
   const [isVolumePopupOpen, setIsVolumePopupOpen] = useState(false);
 
-  const showControlsBar = !isPlaying || isHovered || isVolumePopupOpen;
+  // Bar shows only on hover or keyboard focus within, also while paused.
+  const showControlsBar = isHovered || isKeyboardFocused || isVolumePopupOpen;
 
   const persistTime = useMemo(
     () =>
@@ -100,6 +103,21 @@ export function VideoPlayer({
   const claimKeyboard = useCallback(() => {
     if (isActive) activePlayerId = playerId;
   }, [playerId, isActive]);
+
+  // Mouse clicks also focus the root/buttons; only keyboard focus
+  // (:focus-visible) keeps the bar up after the pointer leaves.
+  const onRootFocus = useCallback(
+    (e: ReactFocusEvent<HTMLDivElement>) => {
+      claimKeyboard();
+      setIsKeyboardFocused(H.isFocusVisible(e.target));
+    },
+    [claimKeyboard]
+  );
+
+  const onRootBlur = useCallback((e: ReactFocusEvent<HTMLDivElement>) => {
+    const next = e.relatedTarget as Node | null;
+    if (!next || !e.currentTarget.contains(next)) setIsKeyboardFocused(false);
+  }, []);
 
   const clearVolumeHideTimer = useCallback(() => {
     window.clearTimeout(volumeHideTimerRef.current);
@@ -481,7 +499,8 @@ export function VideoPlayer({
       )}
       tabIndex={0}
       onPointerDown={claimKeyboard}
-      onFocus={claimKeyboard}
+      onFocus={onRootFocus}
+      onBlur={onRootBlur}
       onKeyDown={onRootKeyDown}
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}

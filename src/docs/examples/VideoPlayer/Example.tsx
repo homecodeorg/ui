@@ -9,7 +9,8 @@ export default () => (
     <p style={{ marginTop: 12, opacity: 0.75, fontSize: 13 }}>
       Click — play/pause. Double-click/tap — fullscreen. Hover volume for
       vertical slider; ↑/↓ also opens it (hides after 300ms). Space /
-      ←→ seek / ↑↓ volume. Playing hides controls until hover.
+      ←→ seek / ↑↓ volume. Controls stay hidden until hover or keyboard
+      focus, even when paused.
     </p>
   </div>
 );

@@ -9,8 +9,9 @@ const Docs = () => (
   <>
     <p>
       Video player with buffering progress, playback controls, fullscreen, and
-      keyboard shortcuts. While playing, the control bar slides under the bottom
-      edge until hover; the progress scrubber stays visible. Current time and
+      keyboard shortcuts. The control bar slides under the bottom edge unless
+      the player is hovered or has keyboard focus inside it, whether playing or
+      paused; the progress scrubber stays visible. Current time and
       volume are persisted via localStorage.{' '}
       <Link inline href="/demo">
         Demo
