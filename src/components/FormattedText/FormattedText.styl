@@ -31,6 +31,10 @@
   font-size 85%
   white-space pre-wrap
 
+  // Two quotes in a row stay apart: the blank line between them is gone.
+  & + &
+    margin-top var(--p-2)
+
   &::before
     content ''
     position absolute
