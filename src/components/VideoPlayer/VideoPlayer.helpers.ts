@@ -95,3 +95,12 @@ export function leadingDebounce<T extends (...args: any[]) => void>(
     }, ms);
   }) as T;
 }
+
+// True when the element got focus from the keyboard (not a mouse click).
+export function isFocusVisible(el: Element) {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+}
