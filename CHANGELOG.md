@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.7](https://github.com/homecodeorg/ui/compare/v5.22.6...v5.22.7) (2026-12-13)
+
+
+### Bug Fixes
+
+* **FormattedText:** no blank line after a quote ([#61](https://github.com/homecodeorg/ui/issues/61)) ([00a8908](https://github.com/homecodeorg/ui/commit/00a8908ed12b8e466e73566cd2d3e38537eadcdd))
+* **Tooltip:** keep the tooltip's own text color, not the trigger's ([#62](https://github.com/homecodeorg/ui/issues/62)) ([2793660](https://github.com/homecodeorg/ui/commit/27936609c922c4c9f834070c7eeffa004cf87262))
+
 ### [5.22.6](https://github.com/homecodeorg/ui/compare/v5.22.5...v5.22.6) (2026-12-11)
 
 
