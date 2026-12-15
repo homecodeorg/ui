@@ -37,6 +37,16 @@ ringMask()
   &.active .layer
     animation-play-state running
 
+  // Safari (and the macOS WKWebView) repaints the orbiting angle only inside
+  // the layer's own box, so the blur outside it froze into a hard rectangle.
+  // On their own compositing layer the blur is redrawn in full each frame.
+  // Only while running: these are 2 layers per gradient.
+  &.interactive:hover .bloom
+  &.interactive:hover .halo
+  &.active .bloom
+  &.active .halo
+    will-change transform
+
 // One orbiting gradient; several can stack inside a root, each with its own speed
 .layer
   // Glow source width scales with thickness (light emitted outward)
@@ -65,10 +75,8 @@ ringMask()
     ringMask()
 
 // Blurred boxes reach --tol-pad past the border, as far as the blur spreads.
-// WebKit (Safari, macOS WKWebView) clips a filter to its element's composited
-// layer when the layer stops near the border, so the glow ended in a hard
-// rectangle a few px outside a rounded box. The ring itself sits back on the
-// border, inset by --tol-pad. Radius stays the root's: only ::before draws.
+// The ring itself sits back on the border, inset by --tol-pad. Radius stays
+// the root's: only ::before draws.
 .bloom
   --tol-pad calc(var(--tol-spread, 20px) * 2.5)
   position absolute
