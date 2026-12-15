@@ -1,15 +1,5 @@
-@property --promptGlowAngle
-  syntax '<angle>'
-  inherits true
-  initial-value 0deg
-
 $color = var(--tol-color, var(--active-color))
 $soft = var(--tol-color-soft, var(--active-color-alpha-300))
-
-// Two tapered arcs 180deg apart, peaking at 0deg/180deg so --promptGlowAngle
-// equals their on-screen position
-arcs()
-  background conic-gradient(from var(--promptGlowAngle), $color 0deg, $soft 48deg, transparent 80deg, transparent 100deg, $soft 132deg, $color 180deg, $soft 228deg, transparent 260deg, transparent 280deg, $soft 312deg, $color 360deg)
 
 // Keep only the padding band of an element: content-box is cut out
 ringMask()
@@ -33,19 +23,9 @@ ringMask()
   &.active
     opacity 1
 
-  &.interactive:hover .layer
-  &.active .layer
+  &.interactive:hover .spin
+  &.active .spin
     animation-play-state running
-
-  // Safari (and the macOS WKWebView) repaints the orbiting angle only inside
-  // the layer's own box, so the blur outside it froze into a hard rectangle.
-  // On their own compositing layer the blur is redrawn in full each frame.
-  // Only while running: these are 2 layers per gradient.
-  &.interactive:hover .bloom
-  &.interactive:hover .halo
-  &.active .bloom
-  &.active .halo
-    will-change transform
 
 // One orbiting gradient; several can stack inside a root, each with its own speed
 .layer
@@ -59,24 +39,42 @@ ringMask()
   position absolute
   inset 0
   border-radius inherit
+
+// A ring (padding band) that shows the spinning arcs through its mask.
+// container-type lets .spin size itself from the ring's box.
+.ring
+  position absolute
+  border-radius inherit
+  container-type size
+  ringMask()
+
+// Sharp line on the border
+.line
+  inset 0
+  padding var(--tol-line, 1.5px)
+
+// The arcs are a fixed conic gradient on a square that covers the ring at any
+// angle (its side is 1.5x the ring's longer side, past the 1.42x diagonal),
+// turned with transform. Safari only redraws part of a blurred element when a
+// gradient angle is animated, which left the glow cut into a hard rectangle;
+// a transform animation needs no repaint.
+.spin
+  position absolute
+  left 50%
+  top 50%
+  width 150cqmax
+  height 150cqmax
+  margin -75cqmax 0 0 -75cqmax
+  // Two tapered arcs 180deg apart, peaking at 0deg/180deg (top and bottom at rest)
+  background conic-gradient($color 0deg, $soft 48deg, transparent 80deg, transparent 100deg, $soft 132deg, $color 180deg, $soft 228deg, transparent 260deg, transparent 280deg, $soft 312deg, $color 360deg)
   animation orbitGlow var(--tol-duration, 3.5s) linear infinite
   animation-delay var(--tol-delay, 0s)
   animation-direction var(--tol-direction, normal)
   animation-play-state paused
 
-  // Sharp line on the border
-  &::before
-    content ''
-    position absolute
-    inset 0
-    padding var(--tol-line, 1.5px)
-    border-radius inherit
-    arcs()
-    ringMask()
-
 // Blurred boxes reach --tol-pad past the border, as far as the blur spreads.
-// The ring itself sits back on the border, inset by --tol-pad. Radius stays
-// the root's: only ::before draws.
+// The ring sits back on the border, inset by --tol-pad. Radius stays the
+// root's: only the ring draws.
 .bloom
   --tol-pad calc(var(--tol-spread, 20px) * 2.5)
   position absolute
@@ -86,14 +84,9 @@ ringMask()
   filter blur(var(--tol-spread, 20px))
 
   // Source ring grows outward with thickness, so extra light goes outside
-  &::before
-    content ''
-    position absolute
+  & > .ring
     inset calc(var(--tol-pad) - var(--tol-outset))
     padding var(--tol-source)
-    border-radius inherit
-    arcs()
-    ringMask()
 
 // Dense near-border glow under the wide bloom. Off at thickness 1 (the original
 // look) and ramps in above it
@@ -105,29 +98,24 @@ ringMask()
   opacity unquote('clamp(0, calc((var(--tol-thickness, 1) - 1) * 0.5), 1)')
   filter blur(calc(var(--tol-spread, 20px) * 0.3))
 
-  &::before
-    content ''
-    position absolute
+  & > .ring
     inset calc(var(--tol-pad) - var(--tol-halo))
     padding calc(var(--tol-halo) + 1.5px)
-    border-radius inherit
-    arcs()
-    ringMask()
 
 // Equal time per quarter over unequal spans: the 60deg sectors facing the top/bottom
 // edges get twice the time-per-degree of the 120deg sectors around the short ends
 @keyframes orbitGlow
   0%
-    --promptGlowAngle -30deg
+    transform rotate(-30deg)
   25%
-    --promptGlowAngle 30deg
+    transform rotate(30deg)
   50%
-    --promptGlowAngle 150deg
+    transform rotate(150deg)
   75%
-    --promptGlowAngle 210deg
+    transform rotate(210deg)
   100%
-    --promptGlowAngle 330deg
+    transform rotate(330deg)
 
 @media (prefers-reduced-motion: reduce)
-  .layer
+  .spin
     animation none

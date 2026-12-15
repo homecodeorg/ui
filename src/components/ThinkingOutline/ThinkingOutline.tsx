@@ -48,6 +48,13 @@ function getLayerStyle({
   } as CSSProperties;
 }
 
+// A ring mask over a spinning conic square (see .spin)
+const Ring = ({ className }: { className?: string }) => (
+  <div className={cn(S.ring, className)}>
+    <div className={S.spin} />
+  </div>
+);
+
 export function ThinkingOutline({
   active,
   gradients,
@@ -70,8 +77,13 @@ export function ThinkingOutline({
     >
       {layers.map((gradient, i) => (
         <div key={i} className={S.layer} style={getLayerStyle(gradient)}>
-          <div className={S.halo} />
-          <div className={S.bloom} />
+          <Ring className={S.line} />
+          <div className={S.halo}>
+            <Ring />
+          </div>
+          <div className={S.bloom}>
+            <Ring />
+          </div>
         </div>
       ))}
     </div>
