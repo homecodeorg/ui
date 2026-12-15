@@ -64,9 +64,15 @@ ringMask()
     arcs()
     ringMask()
 
+// Blurred boxes reach --tol-pad past the border, as far as the blur spreads.
+// WebKit (Safari, macOS WKWebView) clips a filter to its element's composited
+// layer when the layer stops near the border, so the glow ended in a hard
+// rectangle a few px outside a rounded box. The ring itself sits back on the
+// border, inset by --tol-pad. Radius stays the root's: only ::before draws.
 .bloom
+  --tol-pad calc(var(--tol-spread, 20px) * 2.5)
   position absolute
-  inset 0
+  inset calc(-1 * var(--tol-pad))
   border-radius inherit
   opacity unquote('min(1, calc(0.55 * var(--tol-thickness, 1)))')
   filter blur(var(--tol-spread, 20px))
@@ -75,7 +81,7 @@ ringMask()
   &::before
     content ''
     position absolute
-    inset calc(-1 * var(--tol-outset))
+    inset calc(var(--tol-pad) - var(--tol-outset))
     padding var(--tol-source)
     border-radius inherit
     arcs()
@@ -84,8 +90,9 @@ ringMask()
 // Dense near-border glow under the wide bloom. Off at thickness 1 (the original
 // look) and ramps in above it
 .halo
+  --tol-pad calc(var(--tol-spread, 20px) * 0.75)
   position absolute
-  inset 0
+  inset calc(-1 * var(--tol-pad))
   border-radius inherit
   opacity unquote('clamp(0, calc((var(--tol-thickness, 1) - 1) * 0.5), 1)')
   filter blur(calc(var(--tol-spread, 20px) * 0.3))
@@ -93,7 +100,7 @@ ringMask()
   &::before
     content ''
     position absolute
-    inset calc(-1 * var(--tol-halo))
+    inset calc(var(--tol-pad) - var(--tol-halo))
     padding calc(var(--tol-halo) + 1.5px)
     border-radius inherit
     arcs()
