@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.11](https://github.com/homecodeorg/ui/compare/v5.22.10...v5.22.11) (2026-12-15)
+
+
+### Bug Fixes
+
+* **ThinkingOutline:** spin the glow with transform so Safari doesn't cut it ([#66](https://github.com/homecodeorg/ui/issues/66)) ([10b79c4](https://github.com/homecodeorg/ui/commit/10b79c411ef38e67042343365e42c6693cccb40a)), closes [#65](https://github.com/homecodeorg/ui/issues/65)
+
 ### [5.22.10](https://github.com/homecodeorg/ui/compare/v5.22.9...v5.22.10) (2026-12-15)
 
 
