@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.9](https://github.com/homecodeorg/ui/compare/v5.22.8...v5.22.9) (2026-12-15)
+
+
+### Bug Fixes
+
+* **ThinkingOutline:** glow cut into a rectangle in WebKit ([#64](https://github.com/homecodeorg/ui/issues/64)) ([239518c](https://github.com/homecodeorg/ui/commit/239518c722e57a997c6f31e290444e76c01003a5))
+
 ### [5.22.8](https://github.com/homecodeorg/ui/compare/v5.22.7...v5.22.8) (2026-12-13)
 
 
