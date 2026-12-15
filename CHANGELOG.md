@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.10](https://github.com/homecodeorg/ui/compare/v5.22.9...v5.22.10) (2026-12-15)
+
+
+### Bug Fixes
+
+* **ThinkingOutline:** glow cut into a rectangle in Safari while animating ([#65](https://github.com/homecodeorg/ui/issues/65)) ([4098537](https://github.com/homecodeorg/ui/commit/4098537adf5cda456aaca6b784edf31d79daf557))
+
 ### [5.22.9](https://github.com/homecodeorg/ui/compare/v5.22.8...v5.22.9) (2026-12-15)
 
 
