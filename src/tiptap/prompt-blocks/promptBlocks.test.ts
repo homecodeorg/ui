@@ -354,3 +354,73 @@ describe('review round 6', () => {
     ]);
   });
 });
+
+describe('plain lines', () => {
+  let editor: Editor;
+  afterEach(() => editor.destroy());
+
+  // jsdom has no ClipboardEvent; pasteText/pasteHTML only need the type.
+  beforeAll(() => {
+    const g = globalThis as { ClipboardEvent?: unknown };
+    g.ClipboardEvent ??= class extends Event {
+      clipboardData = null;
+    };
+  });
+
+  const pressEnter = (e: Editor) =>
+    e.view.dom.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    );
+
+  it('pasted lines keep their exact spacing', () => {
+    editor = makeEditor();
+    const pasted = '- open the page\n- click Save\n\n\ndo not post yet';
+    editor.view.pasteText(pasted);
+    expect(topTypes(editor)).toEqual(['paragraph']);
+    expect(text(editor)).toBe(pasted);
+  });
+
+  it('pasted CRLF lines keep their spacing', () => {
+    editor = makeEditor();
+    editor.view.pasteText('a\r\n\r\nb\r\nc');
+    expect(text(editor)).toBe('a\n\nb\nc');
+  });
+
+  it('pasted HTML lines are sent as they look', () => {
+    editor = makeEditor();
+    editor.view.pasteHTML('<p>one</p><p>two</p><p></p><p>three</p>');
+    expect(topTypes(editor)).toEqual(['paragraph']);
+    expect(text(editor)).toBe('one\ntwo\n\nthree');
+  });
+
+  it('pasted HTML list stays a list', () => {
+    editor = makeEditor();
+    editor.view.pasteHTML('<p>todo</p><ul><li><p>a</p></li><li><p>b</p></li></ul>');
+    expect(topTypes(editor)).toEqual(['paragraph', 'bulletList']);
+  });
+
+  it('Enter in a plain line adds a line, not a blank one', () => {
+    editor = makeEditor();
+    type(editor, 'first');
+    pressEnter(editor);
+    type(editor, 'second');
+    expect(topTypes(editor)).toEqual(['paragraph']);
+    expect(text(editor)).toBe('first\nsecond');
+  });
+
+  it('Enter in a list still adds the next item', () => {
+    editor = makeEditor();
+    type(editor, '- milk');
+    pressEnter(editor);
+    type(editor, 'eggs');
+    expect(text(editor)).toBe('- milk\n- eggs');
+  });
+
+  it('"- " after Enter still starts a list', () => {
+    editor = makeEditor();
+    type(editor, 'todo');
+    pressEnter(editor);
+    type(editor, '- one');
+    expect(topTypes(editor)).toEqual(['paragraph', 'bulletList']);
+  });
+});
