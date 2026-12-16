@@ -10,6 +10,11 @@ import type { Node as PMNode, ResolvedPos, Schema } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 
 import { PROMPT_QUOTE_NODE, promptQuoteMarkdown } from './promptBlocksText';
+import {
+  promptLinesEnter,
+  promptLinesTextParser,
+  promptLinesTransformPasted,
+} from './promptLines';
 
 type TextSerializers = ReturnType<typeof getTextSerializersFromSchema>;
 const serializersBySchema = new WeakMap<Schema, TextSerializers>();
@@ -198,6 +203,13 @@ export function createPromptBlocksExtension({
       return {};
     },
 
+    addKeyboardShortcuts() {
+      return {
+        Enter: ({ editor }) =>
+          promptLinesEnter(editor, $pos => promptBlockAt($pos) !== null),
+      };
+    },
+
     addProseMirrorPlugins() {
       const { editor } = this;
       return [
@@ -247,6 +259,10 @@ export function createPromptBlocksExtension({
             return tr;
           },
           props: {
+            clipboardTextParser: (text, $context) =>
+              promptLinesTextParser(text, $context),
+            transformPasted: (slice, view) =>
+              promptLinesTransformPasted(slice, view.state.schema),
             // StarterKit's `- ` / `> ` rules need the start of a paragraph;
             // this also takes a line started with Shift+Enter (a hard break).
             handleTextInput: (view, from, to, text) => {
