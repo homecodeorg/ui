@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.13](https://github.com/homecodeorg/ui/compare/v5.22.12...v5.22.13) (2026-12-20)
+
+
+### Features
+
+* **Progress:** loading prop runs an accent wave over the filled part ([#69](https://github.com/homecodeorg/ui/issues/69)) ([e7fa118](https://github.com/homecodeorg/ui/commit/e7fa11801e2f48c99e7977eae6b238f0f53d187a))
+
 ### [5.22.12](https://github.com/homecodeorg/ui/compare/v5.22.11...v5.22.12) (2026-12-20)
 
 
