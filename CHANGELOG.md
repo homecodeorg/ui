@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.12](https://github.com/homecodeorg/ui/compare/v5.22.11...v5.22.12) (2026-12-20)
+
+
+### Bug Fixes
+
+* **links:** don't link file names and paths like docs/notes.md ([#68](https://github.com/homecodeorg/ui/issues/68)) ([6ad9fad](https://github.com/homecodeorg/ui/commit/6ad9fadcd3265d737f65cb4fae236e92c5fe4b73))
+* **PromptComposer:** keep pasted and Enter lines in one paragraph so sent text has no extra blank lines ([#67](https://github.com/homecodeorg/ui/issues/67)) ([8c802e8](https://github.com/homecodeorg/ui/commit/8c802e8bc91889f57331c80dcf9ee6e086cd6221))
+
 ### [5.22.11](https://github.com/homecodeorg/ui/compare/v5.22.10...v5.22.11) (2026-12-15)
 
 
