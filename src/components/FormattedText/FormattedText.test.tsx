@@ -168,6 +168,48 @@ Continue? [choice:yes|Yes] [choice:no|No]
     ]);
   });
 
+  test('bold around a link stays bold and out of the URL', () => {
+    const { container } = render(
+      <FormattedText text="Write to **contact@aipornranking.com**. Opened **https://aipornranking.com/llms.txt** and see x.com." />
+    );
+
+    const links = screen.getAllByRole('link');
+    expect(links.map(l => l.textContent)).toEqual([
+      'https://aipornranking.com/llms.txt',
+      'x.com',
+    ]);
+    expect(links[0]).toHaveAttribute(
+      'href',
+      'https://aipornranking.com/llms.txt'
+    );
+    expect(container.textContent).not.toContain('**');
+    const strongs = [...container.querySelectorAll('strong')];
+    expect(strongs.map(s => s.textContent)).toEqual([
+      'contact@aipornranking.com',
+      'https://aipornranking.com/llms.txt',
+    ]);
+  });
+
+  test('a URL keeps its own closing parenthesis, not the sentence one', () => {
+    render(
+      <FormattedText text="(see https://en.wikipedia.org/wiki/Foo_(bar))" />
+    );
+
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      'https://en.wikipedia.org/wiki/Foo_(bar)'
+    );
+  });
+
+  test('a bold markdown link label stays one link', () => {
+    render(<FormattedText text="Go [**here**](https://example.com/a) now" />);
+
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      'https://example.com/a'
+    );
+  });
+
   test('external http URLs stay absolute', () => {
     render(
       <FormattedText text="See [OS](https://www.opensanctions.org/entities/ofac-pr)" />

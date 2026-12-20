@@ -83,6 +83,35 @@ export function findJsonEndExclusive(content: string, start: number): number {
   return stack.length > 0 ? -1 : i;
 }
 
+/**
+ * A bare URL found in text often runs into the markdown or punctuation right
+ * after it: `**https://x.com**`, `see x.com.`, `(x.com)`. Those characters
+ * end the sentence, not the URL. A `)` or `]` stays when the URL opened one
+ * itself (`wiki/Foo_(bar)`).
+ */
+export function trimLinkTail(value: string): string {
+  let end = value.length;
+  while (end > 0) {
+    const c = value[end - 1];
+    if ('*_~.,;:!?\'"'.includes(c)) {
+      end -= 1;
+      continue;
+    }
+    if (c === ')' || c === ']') {
+      const open = c === ')' ? '(' : '[';
+      const head = value.slice(0, end);
+      const opens = head.split(open).length - 1;
+      const closes = head.split(c).length - 1;
+      if (closes > opens) {
+        end -= 1;
+        continue;
+      }
+    }
+    break;
+  }
+  return value.slice(0, end);
+}
+
 function applyInjectors(
   text: string,
   injectors: Injector[]
@@ -190,11 +219,21 @@ export function FormattedText({
     };
   };
 
+  // Runs before links, so `**https://x.com**` is a bold link and the closing
+  // `**` never ends up in the URL; the bold text gets its links and italics.
   const injectBold = (content: string): InjectionResult => {
     const matches = content.match(/\*\*(.*?)\*\*/);
     if (!matches) return null;
+    const end = matches.index! + matches[0].length;
+    // A bold markdown link label, `[**x**](url)`: the link takes it whole.
+    if (content[matches.index! - 1] === '[' && content.startsWith('](', end))
+      return null;
     return {
-      elem: <strong>{matches[1]}</strong>,
+      elem: React.createElement(
+        'strong',
+        {},
+        ...applyInjectors(matches[1], [injectLinks, injectItalic])
+      ),
       index: matches.index!,
       length: matches[0].length,
     };
@@ -292,15 +331,19 @@ export function FormattedText({
     );
     let matches: RegExpExecArray | null;
     while ((matches = urlRe.exec(content))) {
+      // The domain of an email address (`contact@x.com`) is not a website link.
+      if (matches.index > 0 && content[matches.index - 1] === '@') continue;
+      const text = trimLinkTail(matches[0]);
+      if (!text) continue;
       // `docs/notes.md`, `run.sh`: file names and paths, not websites.
-      if (!isTextLink(content, matches.index, matches[0])) continue;
-      let url = matches[0];
+      if (!isTextLink(content, matches.index, text)) continue;
+      let url = text;
       if (url.startsWith('www.')) url = `https://${url}`;
       url = hrefForFormattedLink(url);
       return {
-        elem: renderLinkElem(url, matches[0]),
+        elem: renderLinkElem(url, text),
         index: matches.index,
-        length: matches[0].length,
+        length: text.length,
       };
     }
     return null;
@@ -370,8 +413,8 @@ export function FormattedText({
           ]
         : []),
       injectLines,
-      injectLinks,
       injectBold,
+      injectLinks,
       injectItalic,
       injectBullet,
       injectNumbered,
@@ -469,8 +512,8 @@ export function FormattedText({
     ...(quotes ? [injectQuote] : []),
     injectHeading,
     injectLines,
-    injectLinks,
     injectBold,
+    injectLinks,
     injectItalic,
     injectBullet,
     injectNumbered,
