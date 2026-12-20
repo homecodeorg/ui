@@ -4,6 +4,7 @@ import { Button } from 'uilib/components/Button/Button';
 import { Link } from 'uilib/components/Router/Link/Link';
 import { Table } from 'uilib/components/Table/Table';
 import { Tooltip } from 'uilib/components/Tooltip/Tooltip';
+import { isTextLink } from 'uilib/tiptap/link-highlight/findTextLinks';
 
 import S from './FormattedText.styl';
 import type {
@@ -285,21 +286,24 @@ export function FormattedText({
     }
     const bareDomainTlds =
       'com|org|net|edu|gov|mil|int|info|biz|co|io|ai|app|dev|me|tv|cc|ly|sh|so|gg|fm|ws|xyz|tech|cloud|store|online|site|shop|blog|news|link|page|uk|us|ca|de|fr|jp|cn|ru|br|in|au|it|es|nl|se|no|fi|pl|ch|be|at|dk|cz|gr|hu|ie|pt|ro|tr|kr|mx|za|sg|hk|tw|nz|il|ae|ua';
-    const matches = content.match(
-      new RegExp(
-        `(https?:\\/\\/[^\\s<>"']+|www\\.[^\\s<>"']+|[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\\.(?:${bareDomainTlds})\\b[^\\s<>"']*)`,
-        'i'
-      )
+    const urlRe = new RegExp(
+      `(https?:\\/\\/[^\\s<>"']+|www\\.[^\\s<>"']+|[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\\.(?:${bareDomainTlds})\\b[^\\s<>"']*)`,
+      'gi'
     );
-    if (!matches) return null;
-    let url = matches[0];
-    if (url.startsWith('www.')) url = `https://${url}`;
-    url = hrefForFormattedLink(url);
-    return {
-      elem: renderLinkElem(url, matches[0]),
-      index: matches.index!,
-      length: matches[0].length,
-    };
+    let matches: RegExpExecArray | null;
+    while ((matches = urlRe.exec(content))) {
+      // `docs/notes.md`, `run.sh`: file names and paths, not websites.
+      if (!isTextLink(content, matches.index, matches[0])) continue;
+      let url = matches[0];
+      if (url.startsWith('www.')) url = `https://${url}`;
+      url = hrefForFormattedLink(url);
+      return {
+        elem: renderLinkElem(url, matches[0]),
+        index: matches.index,
+        length: matches[0].length,
+      };
+    }
+    return null;
   };
 
   const injectBreaks = (content: string): InjectionResult => {

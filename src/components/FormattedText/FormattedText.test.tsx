@@ -136,6 +136,15 @@ Continue? [choice:yes|Yes] [choice:no|No]
     );
   });
 
+  test('file names and paths are not links, domains still are', () => {
+    render(
+      <FormattedText text="Edit scripts/deploy.sh and docs/marketing/channels.md, run setup.sh, see example.com" />
+    );
+
+    const links = screen.getAllByRole('link');
+    expect(links.map(l => l.textContent)).toEqual(['example.com']);
+  });
+
   test('renderLink renders markdown links and bare URLs', () => {
     const seen: { href: string; text: string }[] = [];
     render(
