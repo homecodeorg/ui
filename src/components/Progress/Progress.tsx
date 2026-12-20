@@ -7,6 +7,7 @@ import S from './Progress.styl';
 export function Progress({
   value,
   showPercentage,
+  loading = false,
   size = 'm',
   alignText = 'center',
   className,
@@ -17,11 +18,19 @@ export function Progress({
     S[`size-${size}`],
     S[`align-${alignText}`],
     value > 0 && S.animated,
+    loading && S.loading,
     className
   );
 
   return (
-    <div className={classes}>
+    <div
+      className={classes}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress)}
+      aria-busy={loading || undefined}
+    >
       <div className={S.bar} style={{ width: `${progress}%` }} />
       {showPercentage && <div className={S.label}>{Math.round(progress)}%</div>}
     </div>

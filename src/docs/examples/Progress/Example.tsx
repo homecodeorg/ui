@@ -32,6 +32,8 @@ export default () => {
         showPercentage
       />
       <Progress value={value} size={size} showPercentage />
+      <br />
+      <Progress value={value} size={size} loading />
     </div>
   );
 };
