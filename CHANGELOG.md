@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.14](https://github.com/homecodeorg/ui/compare/v5.22.13...v5.22.14) (2026-12-20)
+
+
+### Bug Fixes
+
+* **FormattedText:** keep bold markers and sentence punctuation out of links ([#70](https://github.com/homecodeorg/ui/issues/70)) ([af1fdfb](https://github.com/homecodeorg/ui/commit/af1fdfbbe38ae7de96e1c95ed6e351f8251ab79e))
+
 ### [5.22.13](https://github.com/homecodeorg/ui/compare/v5.22.12...v5.22.13) (2026-12-20)
 
 
