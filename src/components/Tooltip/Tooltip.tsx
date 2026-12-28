@@ -1,4 +1,5 @@
 /// <reference path="./types.d.ts" />
+import type { TooltipDirection } from './TooltipCore';
 import { Suspense, lazy } from 'react';
 
 import { TooltipSimple } from './TooltipSimple';
@@ -10,7 +11,7 @@ export interface TooltipProps {
   content?: React.ReactNode;
   /** Milliseconds to wait after hover/focus before the tooltip appears. Leaving cancels it; hiding is never delayed. */
   delay?: number;
-  direction?: 'top' | 'bottom' | 'left' | 'right';
+  direction?: TooltipDirection;
   blur?: boolean;
   disabled?: boolean;
   overTrigger?: boolean;
