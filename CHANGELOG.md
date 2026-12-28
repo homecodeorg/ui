@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.15](https://github.com/homecodeorg/ui/compare/v5.22.14...v5.22.15) (2026-12-28)
+
+
+### Features
+
+* **FormattedText:** hover copy button on code blocks ([#72](https://github.com/homecodeorg/ui/issues/72)) ([4aa44f3](https://github.com/homecodeorg/ui/commit/4aa44f3e3472eaf4093e27bd1148343b9144fdaa))
+
+
+### Bug Fixes
+
+* **Scroll:** jump to bottom at once when the viewport resizes ([#71](https://github.com/homecodeorg/ui/issues/71)) ([8fd5646](https://github.com/homecodeorg/ui/commit/8fd56461862231deb20b4b4d5b87d89339b4a2f5))
+
 ### [5.22.14](https://github.com/homecodeorg/ui/compare/v5.22.13...v5.22.14) (2026-12-20)
 
 
