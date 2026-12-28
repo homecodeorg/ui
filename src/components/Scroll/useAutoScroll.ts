@@ -290,7 +290,21 @@ export function useAutoScroll({ enabled, innerRef, isDraggingRef }: Params) {
     el.scrollTop = getMaxTop(el);
     resetMotion(el);
 
-    const resizeObserver = new ResizeObserver(() => wake());
+    // The viewport itself resized (window resize, mobile keyboard): when
+    // following, jump to the new bottom in this same frame instead of gliding
+    // there, so the last message stays put next to the prompt.
+    let lastClientHeight = el.clientHeight;
+    const resizeObserver = new ResizeObserver(() => {
+      const clientHeight = el.clientHeight;
+      if (clientHeight !== lastClientHeight) {
+        lastClientHeight = clientHeight;
+        if (isFollowingRef.current && !isUserActive(performance.now())) {
+          el.scrollTop = getMaxTop(el);
+          resetMotion(el);
+        }
+      }
+      wake();
+    });
     const observeChildren = () => {
       resizeObserver.disconnect();
       resizeObserver.observe(el);
