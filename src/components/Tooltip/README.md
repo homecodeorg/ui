@@ -68,7 +68,7 @@ import { Tooltip } from 'components/Tooltip';
 
 - `content`: Tooltip text or React node
 - `delay`: Delay in ms between hover/focus and the tooltip appearing (default: 0). Leaving the trigger before it elapses cancels the show; hiding is immediate.
-- `direction`: `top` | `bottom` | `left` | `right` (default: `top`)
+- `direction`: `top` | `bottom` | `left` | `right` | `bottom-right` | `bottom-left` | `top-right` | `top-left` (default: `top`). `bottom-right` opens below from the trigger's left edge, `bottom-left` ends at its right edge.
 - `blur`: Enable backdrop blur effect (default: `false`)
 
 ## Features

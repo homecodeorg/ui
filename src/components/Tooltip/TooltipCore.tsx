@@ -3,12 +3,26 @@ import { useRef } from 'react';
 import S from './Tooltip.styl';
 import cn from 'classnames';
 
+/**
+ * Where the tooltip opens. The corner ones open below/above the trigger, from its left edge to the
+ * right (`bottom-right`, `top-right`) or from its right edge to the left (`bottom-left`, `top-left`).
+ */
+export type TooltipDirection =
+  | 'top'
+  | 'top-right'
+  | 'top-left'
+  | 'bottom'
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'left'
+  | 'right';
+
 export interface TooltipPositionSetupOptions {
   triggerRef: React.RefObject<HTMLDivElement | null>;
   tooltipRef: React.RefObject<HTMLDivElement | null>;
   content?: React.ReactNode;
   delay: number;
-  direction: 'top' | 'bottom' | 'left' | 'right';
+  direction: TooltipDirection;
 }
 
 export interface TooltipCoreProps {
@@ -17,10 +31,10 @@ export interface TooltipCoreProps {
   children: React.ReactNode;
   content?: React.ReactNode;
   delay?: number;
-  direction?: 'top' | 'bottom' | 'left' | 'right';
+  direction?: TooltipDirection;
   blur?: boolean;
   tooltipExtraClass?: string;
-  dataDirection?: 'top' | 'bottom' | 'left' | 'right';
+  dataDirection?: TooltipDirection;
   usePositionSetup: (options: TooltipPositionSetupOptions) => void;
 }
 

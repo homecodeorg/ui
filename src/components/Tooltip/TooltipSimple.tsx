@@ -52,6 +52,22 @@ const useSimplePositionSetup = ({
           top = rect.bottom + 8;
           left = rect.left + rect.width / 2 - tooltipRect.width / 2;
           break;
+        case 'bottom-right':
+          top = rect.bottom + 8;
+          left = rect.left;
+          break;
+        case 'bottom-left':
+          top = rect.bottom + 8;
+          left = rect.right - tooltipRect.width;
+          break;
+        case 'top-right':
+          top = rect.top - tooltipRect.height - 8;
+          left = rect.left;
+          break;
+        case 'top-left':
+          top = rect.top - tooltipRect.height - 8;
+          left = rect.right - tooltipRect.width;
+          break;
         case 'left':
           top = rect.top + rect.height / 2 - tooltipRect.height / 2;
           left = rect.left - tooltipRect.width - 8;
