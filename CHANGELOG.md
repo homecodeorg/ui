@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.16](https://github.com/homecodeorg/ui/compare/v5.22.15...v5.22.16) (2026-12-28)
+
+
+### Features
+
+* **Tooltip:** corner directions bottom-right, bottom-left, top-right, top-left ([#73](https://github.com/homecodeorg/ui/issues/73)) ([54d06f3](https://github.com/homecodeorg/ui/commit/54d06f3c06664fd13f4037d97213a6d3f7162210))
+
 ### [5.22.15](https://github.com/homecodeorg/ui/compare/v5.22.14...v5.22.15) (2026-12-28)
 
 
