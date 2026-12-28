@@ -473,4 +473,25 @@ Result: {"ok":true,"count":3}
       expect(container.textContent).toBe('beforeTitleafter');
     });
   });
+
+  describe('code block copy button', () => {
+    test('copies the code and shows it was copied', async () => {
+      const writeText = jest.fn().mockResolvedValue(undefined);
+      Object.assign(navigator, { clipboard: { writeText } });
+      render(<FormattedText text={'```js\nconst a = 1;\n```'} />);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+
+      expect(writeText).toHaveBeenCalledWith('const a = 1;');
+      expect(
+        await screen.findByRole('button', { name: 'Copied' })
+      ).toBeInTheDocument();
+    });
+
+    test('inline code gets no button', () => {
+      render(<FormattedText text="run `yarn`" />);
+
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+  });
 });

@@ -6,7 +6,9 @@ const MARKDOWN = `
 **Bold**, *italic*, and inline \`code\`.
 ---
 \`\`\`
-const hello = "world";
+// Hover the block to copy it
+const greet = (name) => \`Hello, \${name}! This line is long enough to wrap.\`;
+greet("world");
 \`\`\`
 ---
 - Bullet one

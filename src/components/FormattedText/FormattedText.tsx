@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Button } from 'uilib/components/Button/Button';
+import { Icon } from 'uilib/components/Icon/Icon';
 import { Link } from 'uilib/components/Router/Link/Link';
 import { Table } from 'uilib/components/Table/Table';
 import { Tooltip } from 'uilib/components/Tooltip/Tooltip';
@@ -110,6 +111,47 @@ export function trimLinkTail(value: string): string {
     break;
   }
   return value.slice(0, end);
+}
+
+const COPIED_MS = 1500;
+
+/**
+ * A ``` block with a copy button in its top-right corner. The button shows on
+ * hover (or keyboard focus) and turns into a check for a moment once copied.
+ */
+function CodeBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      return;
+    }
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+  };
+
+  return (
+    <div className={S.codeBlockWrap}>
+      <code className={S.codeBlock}>{code}</code>
+      <Button
+        variant="clear"
+        size="s"
+        square
+        className={S.copyButton}
+        aria-label={copied ? 'Copied' : 'Copy code'}
+        title={copied ? 'Copied' : 'Copy code'}
+        onClick={copy}
+      >
+        <Icon type={copied ? 'check' : 'copy'} size="s" />
+      </Button>
+    </div>
+  );
 }
 
 function applyInjectors(
@@ -253,7 +295,7 @@ export function FormattedText({
     const multiline = content.match(/```(\w+)?[\s\n]*([\s\S]*?)```/);
     if (multiline) {
       return {
-        elem: <code className={S.codeBlock}>{multiline[2].trim()}</code>,
+        elem: <CodeBlock code={multiline[2].trim()} />,
         index: multiline.index!,
         length: multiline[0].length,
       };
