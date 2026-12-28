@@ -75,6 +75,34 @@
   white-space pre-wrap
   overflow-x auto
 
+.codeBlockWrap
+  position relative
+  margin var(--p-2) 0
+
+  // Room on the right for the copy button, so it never covers the code.
+  .codeBlock
+    margin 0
+    padding-right 40px
+
+.copyButton
+  position absolute
+  top 4px
+  right 4px
+  opacity 0
+  pointer-events none
+  transition opacity 0.15s ease
+  user-select none
+
+  .codeBlockWrap:hover &
+  &:focus-visible
+    opacity 1
+    pointer-events auto
+
+  // Touch screens have no hover, so the button stays visible there.
+  @media (hover: none)
+    opacity 1
+    pointer-events auto
+
 .jsonPre
   display block
   padding var(--p-2)
