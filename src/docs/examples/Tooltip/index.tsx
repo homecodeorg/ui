@@ -3,6 +3,7 @@ import { ComponentLayout } from 'docs/components';
 
 import complex from '!!raw-loader!./Complex';
 import delay from '!!raw-loader!./Delay';
+import tail from '!!raw-loader!./Tail';
 import variants from '!!raw-loader!./Variants';
 import { TypesTable } from 'uilib/docs/components/TypesNavigator/TypesNavigator';
 
@@ -14,7 +15,8 @@ const Docs = () => (
     <p>
       Shows a hint on hover or focus. Use <code>delay</code> to wait that many
       milliseconds before it appears; leaving the trigger earlier cancels it,
-      and hiding is always immediate.{' '}
+      and hiding is always immediate. Pass <code>tail</code> to add an arrow
+      that points at the trigger from any direction.{' '}
       <Link inline href="/demo">
         Demo
       </Link>
@@ -32,6 +34,7 @@ export default () => (
     examples={[
       { id: 'demo', label: 'Demo', code: complex },
       { id: 'delay', label: 'Delay', code: delay },
+      { id: 'tail', label: 'Tail', code: tail },
       { id: 'variants', label: 'On buttons', code: variants },
     ]}
     scope={{ S }}

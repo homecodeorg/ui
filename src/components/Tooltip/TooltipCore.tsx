@@ -33,6 +33,7 @@ export interface TooltipCoreProps {
   delay?: number;
   direction?: TooltipDirection;
   blur?: boolean;
+  tail?: boolean;
   tooltipExtraClass?: string;
   dataDirection?: TooltipDirection;
   usePositionSetup: (options: TooltipPositionSetupOptions) => void;
@@ -46,6 +47,7 @@ export const TooltipCore = ({
   delay = 0,
   direction = 'top',
   blur = false,
+  tail = false,
   tooltipExtraClass,
   dataDirection = direction,
   usePositionSetup,
@@ -72,6 +74,7 @@ export const TooltipCore = ({
         className={cn(
           S.tooltip,
           blur && S.blur,
+          tail && S.withTail,
           tooltipExtraClass,
           contentClassName
         )}

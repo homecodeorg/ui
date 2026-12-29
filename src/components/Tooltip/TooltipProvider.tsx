@@ -1,6 +1,7 @@
 /// <reference path="./types.d.ts" />
 import { useEffect, useRef } from 'react';
 import S from './Tooltip.styl';
+import { setTailPosition } from './tooltipTail';
 
 let tooltipElement: HTMLDivElement | null = null;
 let currentTarget: HTMLElement | null = null;
@@ -67,6 +68,7 @@ function positionTooltip(
 
   tooltip.style.left = `${left}px`;
   tooltip.style.top = `${top}px`;
+  setTailPosition(tooltip, rect, tooltipRect, left, top);
   tooltip.setAttribute('data-direction', direction);
 }
 
@@ -95,6 +97,10 @@ function showTooltip(target: HTMLElement) {
     } else {
       tooltip.classList.remove(S.blur);
     }
+    tooltip.classList.toggle(
+      S.withTail,
+      target.hasAttribute('data-tooltip-tail')
+    );
 
     // Show tooltip first to get its dimensions
     try {
