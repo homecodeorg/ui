@@ -21,41 +21,101 @@
     background: var(--decent-color-alpha-500)
 
 
-  &::after
-    content: ''
-    position: absolute
+  // Tail: ::after is the fill (same background as the body), ::before is a thin
+  // V that continues the 1px outline along the tail's two sides.
+  // --tooltip-tail-x / -y are set by the positioning code (trigger center).
+  &.withTail
+    // [popover] defaults to overflow: auto, which would clip the tail.
+    overflow: visible
 
-  &[data-direction="top"]
-    transform: translateY(0)
+    &::before
+    &::after
+      content: ''
+      position: absolute
+      pointer-events: none
 
     &::after
-      top: 100%
-      left: 50%
-      transform: translateX(-50%)
+      background: inherit
 
-  &[data-direction="bottom"]
-    transform: translateY(0)
+    &::before
+      background: var(--accent-color-alpha-100)
 
-    &::after
-      bottom: 100%
-      left: 50%
-      transform: translateX(-50%)
+    // Tail below the body, pointing down
+    &[data-direction^="top"]
+      &::before
+      &::after
+        top: 100%
+        left: var(--tooltip-tail-x, 50%)
+        transform: translateX(-50%)
 
-  &[data-direction="left"]
-    transform: translateX(0)
+      // 1px taller, reaching into the body to cover its outline at the base
+      &::after
+        top: calc(100% - 1px)
+        width: 12px
+        height: 7px
+        clip-path: polygon(0 0, 100% 0, 100% 1px, 50% 100%, 0 1px)
 
-    &::after
-      left: 100%
-      top: 50%
-      transform: translateY(-50%)
+      &::before
+        width: 15px
+        height: 7.5px
+        clip-path: polygon(0 0, 50% 100%, 100% 0, 90% 0, 50% 80%, 10% 0)
 
-  &[data-direction="right"]
-    transform: translateX(0)
+    // Tail above the body, pointing up
+    &[data-direction^="bottom"]
+      &::before
+      &::after
+        bottom: 100%
+        left: var(--tooltip-tail-x, 50%)
+        transform: translateX(-50%)
 
-    &::after
-      right: 100%
-      top: 50%
-      transform: translateY(-50%)
+      &::after
+        bottom: calc(100% - 1px)
+        width: 12px
+        height: 7px
+        clip-path: polygon(0 100%, 100% 100%, 100% calc(100% - 1px), 50% 0, 0 calc(100% - 1px))
+
+      &::before
+        width: 15px
+        height: 7.5px
+        clip-path: polygon(0 100%, 50% 0, 100% 100%, 90% 100%, 50% 20%, 10% 100%)
+
+    // Tail right of the body, pointing right
+    &[data-direction="left"]
+      &::before
+      &::after
+        left: 100%
+        top: var(--tooltip-tail-y, 50%)
+        transform: translateY(-50%)
+
+      &::after
+        left: calc(100% - 1px)
+        width: 7px
+        height: 12px
+        clip-path: polygon(0 0, 1px 0, 100% 50%, 1px 100%, 0 100%)
+
+      &::before
+        width: 7.5px
+        height: 15px
+        clip-path: polygon(0 0, 100% 50%, 0 100%, 0 90%, 80% 50%, 0 10%)
+
+    // Tail left of the body, pointing left
+    &[data-direction="right"]
+      &::before
+      &::after
+        right: 100%
+        top: var(--tooltip-tail-y, 50%)
+        transform: translateY(-50%)
+
+      &::after
+        right: calc(100% - 1px)
+        width: 7px
+        height: 12px
+        clip-path: polygon(100% 0, 100% 100%, calc(100% - 1px) 100%, 0 50%, calc(100% - 1px) 0)
+
+      &::before
+        width: 7.5px
+        height: 15px
+        clip-path: polygon(100% 0, 0 50%, 100% 100%, 100% 90%, 20% 50%, 100% 10%)
 
   &:popover-open
     animation: fadeIn 0.2s ease-out
@@ -70,6 +130,7 @@
     overflow-wrap break-word
     word-wrap break-word
 
+    &::before
     &::after
       display none
 

@@ -137,9 +137,10 @@ const useOverTriggerPositionSetup = ({
   }, [content, delay, tooltipRef, triggerRef, updateOverTriggerPosition]);
 };
 
-const TooltipOverTrigger = (
-  props: Omit<TooltipProps, 'disabled' | 'overTrigger'>
-) => (
+const TooltipOverTrigger = ({
+  tail: _tail,
+  ...props
+}: Omit<TooltipProps, 'disabled' | 'overTrigger'>) => (
   <TooltipCore
     usePositionSetup={useOverTriggerPositionSetup}
     tooltipExtraClass={S.tooltipOverTrigger}

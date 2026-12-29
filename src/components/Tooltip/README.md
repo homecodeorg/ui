@@ -29,6 +29,9 @@ Then use `data-tooltip` attribute anywhere:
 // With blur effect
 <button data-tooltip="Glossy tooltip" data-tooltip-blur>Hover me</button>
 
+// With a tail pointing at the element
+<button data-tooltip="Points here" data-tooltip-tail>Hover me</button>
+
 // With a custom show delay (ms, default 300)
 <button data-tooltip="Slow" data-tooltip-delay="800">Hover me</button>
 ```
@@ -49,6 +52,11 @@ import { Tooltip } from 'components/Tooltip';
   <button>🗑️</button>
 </Tooltip>;
 
+// With a tail (arrow) pointing at the trigger
+<Tooltip content="Points at the button" direction="bottom-right" tail>
+  <button>Hover me</button>
+</Tooltip>;
+
 // With blur effect
 <Tooltip content="Modern tooltip" blur>
   <button>Click</button>
@@ -63,6 +71,7 @@ import { Tooltip } from 'components/Tooltip';
 - `data-tooltip-direction`: `top` | `bottom` | `left` | `right` (default: `top`)
 - `data-tooltip-blur`: Enable backdrop blur effect (no value needed)
 - `data-tooltip-delay`: Delay before showing, in ms (default: 300)
+- `data-tooltip-tail`: Show a tail pointing at the element (no value needed)
 
 ### Tooltip Component
 
@@ -70,6 +79,7 @@ import { Tooltip } from 'components/Tooltip';
 - `delay`: Delay in ms between hover/focus and the tooltip appearing (default: 0). Leaving the trigger before it elapses cancels the show; hiding is immediate.
 - `direction`: `top` | `bottom` | `left` | `right` | `bottom-right` | `bottom-left` | `top-right` | `top-left` (default: `top`). `bottom-right` opens below from the trigger's left edge, `bottom-left` ends at its right edge.
 - `blur`: Enable backdrop blur effect (default: `false`)
+- `tail`: Show a small arrow on the side facing the trigger, aimed at its center even when the tooltip is shifted to stay on screen (default: `false`). Ignored with `overTrigger`.
 
 ## Features
 

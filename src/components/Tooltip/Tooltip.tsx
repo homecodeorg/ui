@@ -13,6 +13,8 @@ export interface TooltipProps {
   delay?: number;
   direction?: TooltipDirection;
   blur?: boolean;
+  /** Show a small arrow on the side facing the trigger, pointing at its center. Ignored with `overTrigger`. */
+  tail?: boolean;
   disabled?: boolean;
   overTrigger?: boolean;
 }
@@ -33,6 +35,7 @@ export const Tooltip = ({
   delay = 0,
   direction = 'top',
   blur = false,
+  tail = false,
   disabled = false,
   overTrigger = false,
 }: TooltipProps) => {
@@ -63,6 +66,7 @@ export const Tooltip = ({
       delay={delay}
       direction={direction}
       blur={blur}
+      tail={tail}
     >
       {children}
     </TooltipSimple>

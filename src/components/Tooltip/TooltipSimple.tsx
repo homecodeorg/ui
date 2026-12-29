@@ -8,6 +8,7 @@ import {
   getTextStyleSource,
   TOOLTIP_TEXT_STYLE_PROPS,
 } from './tooltipTextStyles';
+import { setTailPosition } from './tooltipTail';
 
 function isPopoverOpen(el: HTMLElement) {
   try {
@@ -90,6 +91,8 @@ const useSimplePositionSetup = ({
 
       tooltip.style.left = `${left}px`;
       tooltip.style.top = `${top}px`;
+
+      setTailPosition(tooltip, rect, tooltipRect, left, top);
     };
 
     const show = () => {
