@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.17](https://github.com/homecodeorg/ui/compare/v5.22.16...v5.22.17) (2026-12-29)
+
+
+### Features
+
+* **Tooltip:** optional tail pointing at the trigger ([#74](https://github.com/homecodeorg/ui/issues/74)) ([7ad6bc6](https://github.com/homecodeorg/ui/commit/7ad6bc658315d0fec8bfff07f60add584133557f))
+
 ### [5.22.16](https://github.com/homecodeorg/ui/compare/v5.22.15...v5.22.16) (2026-12-28)
 
 
