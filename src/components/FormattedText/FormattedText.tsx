@@ -115,6 +115,79 @@ export function trimLinkTail(value: string): string {
 
 const COPIED_MS = 1500;
 
+function selectRange(range: Range) {
+  const selection = window.getSelection();
+  if (!selection) return;
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+/** Text node and offset under the pointer, or null where the browser can't tell. */
+function caretAt(x: number, y: number): { node: Node; offset: number } | null {
+  const doc = document as Document & {
+    caretPositionFromPoint?: (
+      x: number,
+      y: number
+    ) => { offsetNode: Node; offset: number } | null;
+  };
+  if (doc.caretPositionFromPoint) {
+    const pos = doc.caretPositionFromPoint(x, y);
+    return pos ? { node: pos.offsetNode, offset: pos.offset } : null;
+  }
+  const range = doc.caretRangeFromPoint?.(x, y);
+  return range
+    ? { node: range.startContainer, offset: range.startOffset }
+    : null;
+}
+
+/**
+ * The block's line under the pointer, without its newline, or the whole block
+ * where the pointer is not over its text.
+ */
+function lineRangeAt(block: HTMLElement, x: number, y: number): Range {
+  const range = document.createRange();
+  range.selectNodeContents(block);
+  const caret = caretAt(x, y);
+  const text = caret?.node;
+  if (!text || text.nodeType !== Node.TEXT_NODE || !block.contains(text))
+    return range;
+  const value = text.textContent ?? '';
+  const start = value.lastIndexOf('\n', caret.offset - 1) + 1;
+  const newline = value.indexOf('\n', caret.offset);
+  const end = newline < 0 ? value.length : newline;
+  range.setStart(text, start);
+  range.setEnd(text, end);
+  return range;
+}
+
+function selectionFor(e: React.MouseEvent<HTMLElement>): Range | null {
+  if (e.detail < 3) return null;
+  if (e.detail === 3) return lineRangeAt(e.currentTarget, e.clientX, e.clientY);
+  const range = document.createRange();
+  range.selectNodeContents(e.currentTarget);
+  return range;
+}
+
+/**
+ * Left alone, a triple click selects a paragraph, and the browser decides
+ * where it ends: from a code block it runs on into the text after it (and in
+ * WebKit, the text around it). Here a triple click selects the clicked line
+ * and a fourth click the whole block, both inside the block, like a code
+ * editor. The click handler repeats it for browsers that select on click.
+ */
+const selectOnMultiClick = {
+  onMouseDown(e: React.MouseEvent<HTMLElement>) {
+    const range = selectionFor(e);
+    if (!range) return;
+    e.preventDefault();
+    selectRange(range);
+  },
+  onClick(e: React.MouseEvent<HTMLElement>) {
+    const range = selectionFor(e);
+    if (range) selectRange(range);
+  },
+};
+
 /**
  * A ``` block with a copy button in its top-right corner. The button shows on
  * hover (or keyboard focus) and turns into a check for a moment once copied.
@@ -138,7 +211,9 @@ function CodeBlock({ code }: { code: string }) {
 
   return (
     <div className={S.codeBlockWrap}>
-      <code className={S.codeBlock}>{code}</code>
+      <code className={S.codeBlock} {...selectOnMultiClick}>
+        {code}
+      </code>
       <Button
         variant="clear"
         size="s"
@@ -332,7 +407,9 @@ export function FormattedText({
         const parsed = JSON.parse(slice);
         return {
           elem: (
-            <pre className={S.jsonPre}>{JSON.stringify(parsed, null, 2)}</pre>
+            <pre className={S.jsonPre} {...selectOnMultiClick}>
+              {JSON.stringify(parsed, null, 2)}
+            </pre>
           ),
           index: start,
           length: slice.length,

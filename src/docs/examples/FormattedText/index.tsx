@@ -16,7 +16,10 @@ const Docs = () => (
       Renders lightweight markdown: headings, emphasis, code, lists, dividers,
       links, pretty-printed JSON, tables, and optional{' '}
       <code>[name:value|label]</code> action buttons. Hovering a{' '}
-      <code>```</code> code block shows a copy button in its top-right corner.
+      <code>```</code> code block shows a copy button in its top-right corner,
+      and, as in a code editor, a triple click selects the clicked line and a
+      fourth click the whole block, never the text around it (the same for
+      JSON).
     </p>
 
     <p>
