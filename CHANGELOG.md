@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.18](https://github.com/homecodeorg/ui/compare/v5.22.17...v5.22.18) (2026-12-30)
+
+
+### Bug Fixes
+
+* **FormattedText:** inline code before a closing code block, no backtick in links ([#75](https://github.com/homecodeorg/ui/issues/75)) ([eda0811](https://github.com/homecodeorg/ui/commit/eda08117a34995079c63fcc6bb4e3340f94dcaeb))
+* **FormattedText:** triple click selects the code line, a fourth click the whole block ([#76](https://github.com/homecodeorg/ui/issues/76)) ([bb61f7c](https://github.com/homecodeorg/ui/commit/bb61f7c80499a97983f586af81dccd7f3fed3fa9))
+
 ### [5.22.17](https://github.com/homecodeorg/ui/compare/v5.22.16...v5.22.17) (2026-12-29)
 
 
