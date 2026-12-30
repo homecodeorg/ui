@@ -115,29 +115,76 @@ export function trimLinkTail(value: string): string {
 
 const COPIED_MS = 1500;
 
-function selectContents(node: Node) {
+function selectRange(range: Range) {
   const selection = window.getSelection();
   if (!selection) return;
-  const range = document.createRange();
-  range.selectNodeContents(node);
   selection.removeAllRanges();
   selection.addRange(range);
 }
 
+/** Text node and offset under the pointer, or null where the browser can't tell. */
+function caretAt(x: number, y: number): { node: Node; offset: number } | null {
+  const doc = document as Document & {
+    caretPositionFromPoint?: (
+      x: number,
+      y: number
+    ) => { offsetNode: Node; offset: number } | null;
+  };
+  if (doc.caretPositionFromPoint) {
+    const pos = doc.caretPositionFromPoint(x, y);
+    return pos ? { node: pos.offsetNode, offset: pos.offset } : null;
+  }
+  const range = doc.caretRangeFromPoint?.(x, y);
+  return range
+    ? { node: range.startContainer, offset: range.startOffset }
+    : null;
+}
+
 /**
- * A triple click selects a whole paragraph, and the browser decides where it
- * ends: from a code block it runs on into the text after it (and in WebKit,
- * the text around it). Here it selects the block's own text and nothing else.
- * The click handler repeats it for browsers that select on click anyway.
+ * The block's line under the pointer, without its newline, or the whole block
+ * where the pointer is not over its text.
  */
-const selectOnTripleClick = {
+function lineRangeAt(block: HTMLElement, x: number, y: number): Range {
+  const range = document.createRange();
+  range.selectNodeContents(block);
+  const caret = caretAt(x, y);
+  const text = caret?.node;
+  if (!text || text.nodeType !== Node.TEXT_NODE || !block.contains(text))
+    return range;
+  const value = text.textContent ?? '';
+  const start = value.lastIndexOf('\n', caret.offset - 1) + 1;
+  const newline = value.indexOf('\n', caret.offset);
+  const end = newline < 0 ? value.length : newline;
+  range.setStart(text, start);
+  range.setEnd(text, end);
+  return range;
+}
+
+function selectionFor(e: React.MouseEvent<HTMLElement>): Range | null {
+  if (e.detail < 3) return null;
+  if (e.detail === 3) return lineRangeAt(e.currentTarget, e.clientX, e.clientY);
+  const range = document.createRange();
+  range.selectNodeContents(e.currentTarget);
+  return range;
+}
+
+/**
+ * Left alone, a triple click selects a paragraph, and the browser decides
+ * where it ends: from a code block it runs on into the text after it (and in
+ * WebKit, the text around it). Here a triple click selects the clicked line
+ * and a fourth click the whole block, both inside the block, like a code
+ * editor. The click handler repeats it for browsers that select on click.
+ */
+const selectOnMultiClick = {
   onMouseDown(e: React.MouseEvent<HTMLElement>) {
-    if (e.detail < 3) return;
+    const range = selectionFor(e);
+    if (!range) return;
     e.preventDefault();
-    selectContents(e.currentTarget);
+    selectRange(range);
   },
   onClick(e: React.MouseEvent<HTMLElement>) {
-    if (e.detail >= 3) selectContents(e.currentTarget);
+    const range = selectionFor(e);
+    if (range) selectRange(range);
   },
 };
 
@@ -164,7 +211,7 @@ function CodeBlock({ code }: { code: string }) {
 
   return (
     <div className={S.codeBlockWrap}>
-      <code className={S.codeBlock} {...selectOnTripleClick}>
+      <code className={S.codeBlock} {...selectOnMultiClick}>
         {code}
       </code>
       <Button
@@ -360,7 +407,7 @@ export function FormattedText({
         const parsed = JSON.parse(slice);
         return {
           elem: (
-            <pre className={S.jsonPre} {...selectOnTripleClick}>
+            <pre className={S.jsonPre} {...selectOnMultiClick}>
               {JSON.stringify(parsed, null, 2)}
             </pre>
           ),

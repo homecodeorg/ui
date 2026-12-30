@@ -494,26 +494,54 @@ Result: {"ok":true,"count":3}
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
   });
-  describe('triple click', () => {
-    test('selects only the code block text', () => {
+  describe('multi-click selection', () => {
+    // jsdom has no layout: point the caret at an offset in the block's text.
+    const caretAt = (block: Element, offset: number) => {
+      (document as any).caretRangeFromPoint = () => {
+        const range = document.createRange();
+        range.setStart(block.firstChild!, offset);
+        return range;
+      };
+    };
+    afterEach(() => {
+      delete (document as any).caretRangeFromPoint;
+    });
+
+    test('a triple click selects the clicked line of a code block', () => {
       const { container } = render(
         <FormattedText text={'before\n```\nline 1\nline 2\n```\nafter'} />
       );
       const code = container.querySelector(`.${S.codeBlock}`)!;
+      caretAt(code, 9);
 
       fireEvent.mouseDown(code, { detail: 3 });
+
+      expect(window.getSelection()!.toString()).toBe('line 2');
+    });
+
+    test('a fourth click selects the whole code block', () => {
+      const { container } = render(
+        <FormattedText text={'before\n```\nline 1\nline 2\n```\nafter'} />
+      );
+      const code = container.querySelector(`.${S.codeBlock}`)!;
+      caretAt(code, 2);
+
+      fireEvent.mouseDown(code, { detail: 4 });
 
       expect(window.getSelection()!.toString()).toBe('line 1\nline 2');
     });
 
-    test('selects only the JSON block text', () => {
+    test('JSON blocks select a line, then the whole block', () => {
       const { container } = render(
         <FormattedText text={'Result: {"ok":true} done'} />
       );
       const pre = container.querySelector(`.${S.jsonPre}`)!;
+      caretAt(pre, 4);
 
       fireEvent.mouseDown(pre, { detail: 3 });
+      expect(window.getSelection()!.toString()).toBe('  "ok": true');
 
+      fireEvent.mouseDown(pre, { detail: 4 });
       expect(window.getSelection()!.toString()).toBe('{\n  "ok": true\n}');
     });
 
