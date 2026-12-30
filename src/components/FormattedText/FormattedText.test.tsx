@@ -530,4 +530,61 @@ Result: {"ok":true,"count":3}
       expect(window.getSelection()!.toString()).toBe('');
     });
   });
+
+  describe('text before a block at the end', () => {
+    // An agent reply ending in a ``` block lost all inline code before it.
+    test('inline code before a closing code block still renders', () => {
+      const { container } = render(
+        <FormattedText
+          breaks={false}
+          text={
+            'Saved in `Documents` for `admin@x.ai`.\n\n```md\n# Title\nSource: `list.com`\n```'
+          }
+        />
+      );
+
+      const codes = [...container.querySelectorAll(`code.${S.codeInline}`)];
+      expect(codes.map(c => c.textContent)).toEqual([
+        'Documents',
+        'admin@x.ai',
+      ]);
+      expect(container.querySelector(`code.${S.codeBlock}`)).toHaveTextContent(
+        'Source: `list.com`'
+      );
+      expect(container.textContent).not.toContain('`Documents`');
+    });
+
+    test('a bare link before a markdown link at the end renders', () => {
+      const { container } = render(
+        <FormattedText text="see a.com and [docs](https://b.com)" />
+      );
+
+      expect(
+        [...container.querySelectorAll('a')].map(a => a.textContent)
+      ).toEqual(['a.com', 'docs']);
+    });
+  });
+
+  describe('domain in inline code', () => {
+    test('is code, not a link', () => {
+      const { container } = render(
+        <FormattedText text="dropped `aipornranking.com` earlier" />
+      );
+
+      expect(container.querySelector('a')).toBeNull();
+      expect(container.querySelector(`code.${S.codeInline}`)).toHaveTextContent(
+        'aipornranking.com'
+      );
+    });
+
+    test('a link never takes a backtick', () => {
+      const { container } = render(<FormattedText text="see x.com` here" />);
+
+      expect(container.querySelector('a')).toHaveTextContent(/^x\.com$/);
+      expect(container.querySelector('a')).toHaveAttribute(
+        'href',
+        expect.not.stringContaining('`')
+      );
+    });
+  });
 });
