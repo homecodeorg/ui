@@ -115,6 +115,32 @@ export function trimLinkTail(value: string): string {
 
 const COPIED_MS = 1500;
 
+function selectContents(node: Node) {
+  const selection = window.getSelection();
+  if (!selection) return;
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+/**
+ * A triple click selects a whole paragraph, and the browser decides where it
+ * ends: from a code block it runs on into the text after it (and in WebKit,
+ * the text around it). Here it selects the block's own text and nothing else.
+ * The click handler repeats it for browsers that select on click anyway.
+ */
+const selectOnTripleClick = {
+  onMouseDown(e: React.MouseEvent<HTMLElement>) {
+    if (e.detail < 3) return;
+    e.preventDefault();
+    selectContents(e.currentTarget);
+  },
+  onClick(e: React.MouseEvent<HTMLElement>) {
+    if (e.detail >= 3) selectContents(e.currentTarget);
+  },
+};
+
 /**
  * A ``` block with a copy button in its top-right corner. The button shows on
  * hover (or keyboard focus) and turns into a check for a moment once copied.
@@ -138,7 +164,9 @@ function CodeBlock({ code }: { code: string }) {
 
   return (
     <div className={S.codeBlockWrap}>
-      <code className={S.codeBlock}>{code}</code>
+      <code className={S.codeBlock} {...selectOnTripleClick}>
+        {code}
+      </code>
       <Button
         variant="clear"
         size="s"
@@ -330,7 +358,9 @@ export function FormattedText({
         const parsed = JSON.parse(slice);
         return {
           elem: (
-            <pre className={S.jsonPre}>{JSON.stringify(parsed, null, 2)}</pre>
+            <pre className={S.jsonPre} {...selectOnTripleClick}>
+              {JSON.stringify(parsed, null, 2)}
+            </pre>
           ),
           index: start,
           length: slice.length,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -492,6 +492,42 @@ Result: {"ok":true,"count":3}
       render(<FormattedText text="run `yarn`" />);
 
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+  });
+  describe('triple click', () => {
+    test('selects only the code block text', () => {
+      const { container } = render(
+        <FormattedText text={'before\n```\nline 1\nline 2\n```\nafter'} />
+      );
+      const code = container.querySelector(`.${S.codeBlock}`)!;
+
+      fireEvent.mouseDown(code, { detail: 3 });
+
+      expect(window.getSelection()!.toString()).toBe('line 1\nline 2');
+    });
+
+    test('selects only the JSON block text', () => {
+      const { container } = render(
+        <FormattedText text={'Result: {"ok":true} done'} />
+      );
+      const pre = container.querySelector(`.${S.jsonPre}`)!;
+
+      fireEvent.mouseDown(pre, { detail: 3 });
+
+      expect(window.getSelection()!.toString()).toBe('{\n  "ok": true\n}');
+    });
+
+    test('a double click is left to the browser', () => {
+      window.getSelection()!.removeAllRanges();
+      const { container } = render(
+        <FormattedText text={'```\nconst a = 1;\n```'} />
+      );
+
+      fireEvent.mouseDown(container.querySelector(`.${S.codeBlock}`)!, {
+        detail: 2,
+      });
+
+      expect(window.getSelection()!.toString()).toBe('');
     });
   });
 });
