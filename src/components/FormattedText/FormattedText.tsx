@@ -86,15 +86,15 @@ export function findJsonEndExclusive(content: string, start: number): number {
 
 /**
  * A bare URL found in text often runs into the markdown or punctuation right
- * after it: `**https://x.com**`, `see x.com.`, `(x.com)`. Those characters
- * end the sentence, not the URL. A `)` or `]` stays when the URL opened one
+ * after it: `**https://x.com**`, `see x.com.`, `(x.com)`, a stray backtick.
+ * Those characters end the sentence, not the URL. A `)` or `]` stays when the URL opened one
  * itself (`wiki/Foo_(bar)`).
  */
 export function trimLinkTail(value: string): string {
   let end = value.length;
   while (end > 0) {
     const c = value[end - 1];
-    if ('*_~.,;:!?\'"'.includes(c)) {
+    if ('*_~.,;:!?\'"`'.includes(c)) {
       end -= 1;
       continue;
     }
@@ -170,11 +170,13 @@ function applyInjectors(
           continue;
         }
         const { elem, index, length } = res;
-        if (index >= 0) {
+        if (index >= 0 && length > 0) {
           const before = item.substring(0, index);
           const after = item.substring(index + length);
           result.splice(i, 1, before, elem, after);
-          if (after.length > 0) continue;
+          // Stay on `before`: it can hold more matches (inline code before a
+          // ``` block that ends the text), then go on to `after`.
+          continue;
         }
       }
       i++;
