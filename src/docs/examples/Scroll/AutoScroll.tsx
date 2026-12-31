@@ -29,7 +29,7 @@ export default () => {
       appendToLast(getChunk());
       // new paragraph from time to time
       if (++chunks % 40 === 0) addBlock();
-      // random pauses longer than AUTO_SCROLL_TIMEOUT reset the speed delta
+      // random longer pauses, like a model thinking mid-reply
       const pause = Math.random() < 0.05 ? 600 : 20 + Math.random() * 80;
       timerRef.current = setTimeout(tick, pause);
     };

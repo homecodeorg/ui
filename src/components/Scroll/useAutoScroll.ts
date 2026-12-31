@@ -1,27 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 
+import { createStepGlide } from '../../tools/stepGlide';
+
 // Distance (px) from the bottom still treated as "at the bottom".
 export const AUTO_SCROLL_BOTTOM_EPS = 8;
-// Growth burst is reset after this long (ms) without scrollHeight changes.
-export const AUTO_SCROLL_TIMEOUT = 1000;
 // After a user input, scroll events within this window (ms) are attributed to the user.
 const USER_INPUT_WINDOW = 200;
-// Shortest window (s) used to estimate the growth rate, so the first frames of a burst don't spike.
-const MIN_RATE_WINDOW = 0.12;
-// How fast the remaining distance is caught up (1/s).
-const CATCH_UP = 3;
-// While content keeps growing, stay this far (in seconds of growth) behind the
-// bottom, so the scroll keeps a steady pace instead of catch-up-and-stop pulses.
-const LAG_TIME = 0.3;
-// Time constant (s) of the growth rate easing.
-const RATE_TAU = 0.4;
-// Time constant (s) of each of the two speed easing stages.
-// Two stages give ease-in-out speed changes instead of a jerky ease-out.
-const SPEED_TAU = 0.1;
-// Deceleration (px/s²) used to brake before reaching the bottom.
-const BRAKE = 700;
-const MAX_SPEED = 6000;
-const MAX_FRAME_DT = 1 / 30;
 
 const USER_KEYS = new Set([
   'ArrowUp',
@@ -56,32 +40,23 @@ export function useAutoScroll({ enabled, innerRef, isDraggingRef }: Params) {
   const isFollowingRef = useRef(true);
   const userActiveUntilRef = useRef(0);
   const isTouchingRef = useRef(false);
+  // Pinned to the bottom once: later enables glide there instead of jumping.
+  const pinnedRef = useRef(false);
 
   const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef(0);
+  // Last scrollTop written by the loop.
   const posRef = useRef(0);
-  const speedRef = useRef(0);
-  const rateRef = useRef(0);
-  const targetSpeedRef = useRef(0);
-  const lastHeightRef = useRef(0);
-  const burstRef = useRef<{
-    startHeight: number;
-    startTime: number;
-    lastTime: number;
-  } | null>(null);
+  const glideRef = useRef(createStepGlide());
 
   const isUserActive = (now: number) =>
     isTouchingRef.current ||
     isDraggingRef.current ||
     now < userActiveUntilRef.current;
 
+  // Start over from where the list is now: no motion carried over.
   const resetMotion = (el: HTMLElement) => {
-    speedRef.current = 0;
-    rateRef.current = 0;
-    targetSpeedRef.current = 0;
-    burstRef.current = null;
     posRef.current = el.scrollTop;
-    lastHeightRef.current = el.scrollHeight;
+    glideRef.current.reset(el.scrollTop);
   };
 
   const stop = () => {
@@ -93,85 +68,33 @@ export function useAutoScroll({ enabled, innerRef, isDraggingRef }: Params) {
     rafRef.current = null;
     const el = innerRef.current;
     if (!el || !enabled || !isFollowingRef.current) return;
+    const glide = glideRef.current;
 
-    const dt = Math.min((now - lastTimeRef.current) / 1000, MAX_FRAME_DT);
-    lastTimeRef.current = now;
-
-    // Track growth bursts
-    const height = el.scrollHeight;
-    if (height !== lastHeightRef.current) {
-      if (height > lastHeightRef.current && !burstRef.current) {
-        burstRef.current = {
-          startHeight: lastHeightRef.current,
-          startTime: now,
-          lastTime: now,
-        };
-      }
-      if (burstRef.current) burstRef.current.lastTime = now;
-      lastHeightRef.current = height;
+    // Layout moved the scroll (rows above re-measured, content clamped):
+    // carry the glide over by the same amount, keeping its speed.
+    const moved = el.scrollTop - posRef.current;
+    if (Math.abs(moved) > 2) {
+      glide.shift(moved);
+      posRef.current = el.scrollTop;
     }
-
-    const burst = burstRef.current;
-    if (burst && now - burst.lastTime > AUTO_SCROLL_TIMEOUT) {
-      burstRef.current = null;
-    }
-
-    // Something else moved the scroll (user, layout) – take it as the new origin
-    if (Math.abs(el.scrollTop - posRef.current) > 2) posRef.current = el.scrollTop;
-
-    const maxTop = getMaxTop(el);
-    if (posRef.current > maxTop) posRef.current = Math.max(0, maxTop);
-    const gap = maxTop - posRef.current;
 
     if (isUserActive(now)) {
-      speedRef.current = 0;
-      targetSpeedRef.current = 0;
+      resetMotion(el);
       schedule();
       return;
     }
 
-    let rate = 0;
-    if (burstRef.current) {
-      const { startHeight, startTime } = burstRef.current;
-      const elapsed = Math.max((now - startTime) / 1000, MIN_RATE_WINDOW);
-      rate = Math.max(0, height - startHeight) / elapsed;
+    // The bottom moves in steps (a new message, a wrapped line); the glide
+    // turns them into an even pace instead of stop-and-go.
+    const maxTop = Math.max(0, getMaxTop(el));
+    glide.clampMax(maxTop);
+    const pos = Math.min(glide.step(now, maxTop), maxTop);
+    if (Math.abs(pos - posRef.current) > 0.01) {
+      posRef.current = pos;
+      el.scrollTop = pos;
     }
 
-    const k = 1 - Math.exp(-dt / SPEED_TAU);
-    // Ease the rate too, so burst start/reset never makes the speed jump
-    rateRef.current += (rate - rateRef.current) * (1 - Math.exp(-dt / RATE_TAU));
-    rate = rateRef.current;
-
-    // Brake with constant deceleration instead of hitting the bottom at full speed
-    const brakeCap = Math.sqrt(2 * BRAKE * Math.max(gap, 0));
-    const lag = burstRef.current ? rate * LAG_TIME : 0;
-    const target = Math.min(
-      Math.max(0, rate + (gap - lag) * CATCH_UP),
-      MAX_SPEED
-    );
-
-    const targetSpeed =
-      targetSpeedRef.current + (target - targetSpeedRef.current) * k;
-    let speed = speedRef.current + (targetSpeed - speedRef.current) * k;
-
-    targetSpeedRef.current = Math.min(targetSpeed, brakeCap);
-    speed = Math.max(0, Math.min(speed, brakeCap));
-    speedRef.current = speed;
-
-    if (gap > 0) {
-      posRef.current += Math.min(speed * dt, gap);
-      el.scrollTop = posRef.current;
-    }
-
-    const isIdle = !burstRef.current && maxTop - posRef.current < 0.5;
-    if (isIdle) {
-      speedRef.current = 0;
-      rateRef.current = 0;
-      targetSpeedRef.current = 0;
-      return;
-    }
-
-    schedule();
+    if (!glide.settled) schedule();
   };
 
   const schedule = () => {
@@ -183,8 +106,6 @@ export function useAutoScroll({ enabled, innerRef, isDraggingRef }: Params) {
     if (!enabled || !el || !isFollowingRef.current) return;
     if (rafRef.current !== null) return;
 
-    lastTimeRef.current = performance.now();
-    if (Math.abs(el.scrollTop - posRef.current) > 2) posRef.current = el.scrollTop;
     schedule();
   }, [enabled]);
 
@@ -285,10 +206,13 @@ export function useAutoScroll({ enabled, innerRef, isDraggingRef }: Params) {
     const el = innerRef.current;
     if (!enabled || !el) return;
 
-    // Start pinned to the bottom
+    // Start pinned to the bottom. Turned on again later (the user sends a
+    // message while scrolled up), it glides down from where the list is.
     isFollowingRef.current = true;
-    el.scrollTop = getMaxTop(el);
+    if (!pinnedRef.current) el.scrollTop = getMaxTop(el);
+    pinnedRef.current = true;
     resetMotion(el);
+    wake();
 
     // The viewport itself resized (window resize, mobile keyboard): when
     // following, jump to the new bottom in this same frame instead of gliding
