@@ -10,6 +10,7 @@ import { Scroll } from 'uilib/components/Scroll/Scroll';
 import { toBase64 } from 'uilib/tools/file';
 import { spliceWhere } from 'uilib/tools/array';
 import { pick } from 'uilib/tools/object';
+import { generateUID } from 'uilib/tools/uid';
 
 import S from './InputFile.styl';
 import Item from './Item/Item';
@@ -42,6 +43,7 @@ export class InputFile extends Component<T.Props> {
   store;
   filesToUpload = []; // [File,...]
   previewRequests = {}; // [index]: Promise
+  dragIds: string[] = []; // stay with their items when those change places
   inputRef = createRef<HTMLInputElement>();
   _mounted = false;
 
@@ -174,10 +176,20 @@ export class InputFile extends Component<T.Props> {
     const { items } = this.store;
     const { onChange } = this.props;
 
-    this.store.items = ids.map(id => items[id]);
+    this.store.items = ids.map(id => items[this.dragIds.indexOf(id)]);
+    this.dragIds = ids;
 
     onChange(null, this.getValFromState());
   };
+
+  getDragIds() {
+    const { length } = this.store.items;
+
+    if (this.dragIds.length > length) this.dragIds.length = length;
+    while (this.dragIds.length < length) this.dragIds.push(generateUID());
+
+    return [...this.dragIds];
+  }
 
   onProgress = state => e => {
     Object.assign(state, pick(e, ['total', 'loaded']));
@@ -274,6 +286,9 @@ export class InputFile extends Component<T.Props> {
 
     const { items } = this.store;
 
+    const index = items.findIndex(({ src }) => src === value);
+    if (index >= 0) this.dragIds.splice(index, 1);
+
     spliceWhere(items, value, 'src');
 
     onChange(null, this.getValFromState());
@@ -293,7 +308,7 @@ export class InputFile extends Component<T.Props> {
     );
   }
 
-  renderItem = (i, props = {}) => {
+  renderItem = (i, props = {}, key?: string) => {
     const { size } = this.props;
     const { base64, src, loaded, total } = this.store.items[i];
     const url = base64 || src;
@@ -302,7 +317,7 @@ export class InputFile extends Component<T.Props> {
       <Item
         {...props}
         size={size}
-        key={String(url) + i}
+        key={key ?? String(url) + i}
         img={url}
         total={total}
         loaded={loaded}
@@ -322,17 +337,15 @@ export class InputFile extends Component<T.Props> {
     const needAddButton = this.isMultiple() && items.length < maxCount;
 
     if (draggable) {
-      const ids = Array.from({ length: items.length }, (_, i) => String(i));
-
       return (
         <Draggable
           className={S.draggable}
           itemClassName={S.item}
-          items={ids}
+          items={this.getDragIds()}
           onDragStart={this.onDragStart}
           onDragEnd={this.onDragEnd}
           onChange={this.onReorder}
-          renderItem={id => this.renderItem(parseInt(id, 10), { isDragging })}
+          renderItem={(id, i) => this.renderItem(i, { isDragging }, id)}
         >
           {needAddButton && this.renderPlusButton()}
         </Draggable>

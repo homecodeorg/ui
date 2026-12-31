@@ -1,8 +1,18 @@
 .root
   position relative
+
+.list
   display flex
   flex-wrap wrap
+
+.wholeItem
   touch-action none
+
+.withHandle
+  [data-drag-handle]
+    touch-action none
+    user-select none
+    cursor grab
 
 .item
   display flex
@@ -10,16 +20,16 @@
 .inner
   height 100%
   width 100%
-  transition transform .2s ease-out
+  min-width 0
+
+.active
+  .inner
+    position relative
+    z-index 2
 
 .isDragging
+  cursor grabbing
+  user-select none
+
   .inner
     pointer-events none
-    user-select none
-
-  .active
-    pointer-events none
-
-    .inner
-      transition-duration 0s
-      z-index 1
