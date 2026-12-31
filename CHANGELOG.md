@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.21](https://github.com/homecodeorg/ui/compare/v5.22.20...v5.22.21) (2026-12-31)
+
+
+### Bug Fixes
+
+* **Draggable:** items glide to their places while dragging and on release ([#79](https://github.com/homecodeorg/ui/issues/79)) ([51ea9ee](https://github.com/homecodeorg/ui/commit/51ea9eef4346eac6f5b97f1072835a47be1b3d5a))
+
 ### [5.22.20](https://github.com/homecodeorg/ui/compare/v5.22.19...v5.22.20) (2026-12-31)
 
 
