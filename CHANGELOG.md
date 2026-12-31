@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.20](https://github.com/homecodeorg/ui/compare/v5.22.19...v5.22.20) (2026-12-31)
+
+
+### Bug Fixes
+
+* **FormattedText:** a heading with inline code in it renders as a heading ([#78](https://github.com/homecodeorg/ui/issues/78)) ([2eae595](https://github.com/homecodeorg/ui/commit/2eae595018d4831c821950fe61e385e9622e5243))
+
 ### [5.22.19](https://github.com/homecodeorg/ui/compare/v5.22.18...v5.22.19) (2026-12-31)
 
 
