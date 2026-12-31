@@ -31,15 +31,16 @@ function setup() {
     },
   });
 
-  function Host() {
+  function Host({ enabled = true }: { enabled?: boolean }) {
     const innerRef = useRef<HTMLDivElement>(el);
     const isDraggingRef = useRef(false);
-    useAutoScroll({ enabled: true, innerRef, isDraggingRef });
+    useAutoScroll({ enabled, innerRef, isDraggingRef });
     return null;
   }
 
-  render(<Host />);
-  return { el, size };
+  const { rerender } = render(<Host />);
+  const setEnabled = (enabled: boolean) => rerender(<Host enabled={enabled} />);
+  return { el, size, setEnabled };
 }
 
 describe('useAutoScroll', () => {
@@ -81,5 +82,19 @@ describe('useAutoScroll', () => {
 
     expect(el.scrollTop).toBe(1200);
     expect(rafs.length).toBeGreaterThan(0);
+  });
+
+  it('glides down, not jumps, when turned on again later', () => {
+    const { el, setEnabled } = setup();
+    setEnabled(false);
+    el.scrollTop = 200;
+
+    setEnabled(true);
+    expect(el.scrollTop).toBe(200);
+
+    // A few frames later it is on its way, not there yet.
+    for (let i = 1; i <= 6; i++) act(() => rafs.shift()?.(i * 16));
+    expect(el.scrollTop).toBeGreaterThan(200);
+    expect(el.scrollTop).toBeLessThan(1200);
   });
 });
