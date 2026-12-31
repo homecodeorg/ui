@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.22.19](https://github.com/homecodeorg/ui/compare/v5.22.18...v5.22.19) (2026-12-31)
+
+
+### Bug Fixes
+
+* **Scroll:** autoScroll glides at an even pace, no stop-and-go per line ([#77](https://github.com/homecodeorg/ui/issues/77)) ([e3a9db9](https://github.com/homecodeorg/ui/commit/e3a9db90671a96a37f35064ab23dfdf635e409c8))
+
 ### [5.22.18](https://github.com/homecodeorg/ui/compare/v5.22.17...v5.22.18) (2026-12-30)
 
 
