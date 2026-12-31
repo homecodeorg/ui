@@ -368,15 +368,17 @@ export function FormattedText({
     };
   };
 
-  const injectCodeBlock = (content: string): InjectionResult => {
+  const injectCodeFence = (content: string): InjectionResult => {
     const multiline = content.match(/```(\w+)?[\s\n]*([\s\S]*?)```/);
-    if (multiline) {
-      return {
-        elem: <CodeBlock code={multiline[2].trim()} />,
-        index: multiline.index!,
-        length: multiline[0].length,
-      };
-    }
+    if (!multiline) return null;
+    return {
+      elem: <CodeBlock code={multiline[2].trim()} />,
+      index: multiline.index!,
+      length: multiline[0].length,
+    };
+  };
+
+  const injectInlineCode = (content: string): InjectionResult => {
     const inline = content.match(/`([^`\n]+)`/);
     if (!inline) return null;
     return {
@@ -512,9 +514,9 @@ export function FormattedText({
 
   const processCellContent = (value: string, depth = 0): React.ReactNode[] =>
     applyInjectors(value, [
-      injectCodeBlock,
-      ...(injectors ?? []),
-      injectPrettyJson,
+      injectCodeFence,
+      // Before inline code and the rest: they split a `### x \`code\`` line,
+      // and a heading needs its whole line to match. Its text gets them all.
       ...(depth === 0
         ? [
             (content: string): InjectionResult => {
@@ -533,6 +535,9 @@ export function FormattedText({
             },
           ]
         : []),
+      injectInlineCode,
+      ...(injectors ?? []),
+      injectPrettyJson,
       injectLines,
       injectBold,
       injectLinks,
@@ -626,12 +631,15 @@ export function FormattedText({
 
   const nodes = applyInjectors(text, [
     injectTables,
-    injectCodeBlock,
+    injectCodeFence,
+    // Before inline code and the rest: they split a `### x \`code\`` line,
+    // and a heading needs its whole line to match. Its text gets them all.
+    injectHeading,
+    injectInlineCode,
     ...(injectors ?? []),
     injectPrettyJson,
     // After code, so a `> ` line inside a code block stays code.
     ...(quotes ? [injectQuote] : []),
-    injectHeading,
     injectLines,
     injectBold,
     injectLinks,

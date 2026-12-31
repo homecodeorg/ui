@@ -472,6 +472,42 @@ Result: {"ok":true,"count":3}
       expect(container.querySelector('h2')).toHaveTextContent('Title');
       expect(container.textContent).toBe('beforeTitleafter');
     });
+
+    test('a heading with inline code in it is still a heading', () => {
+      const { container } = render(
+        <FormattedText
+          text={
+            'Intro `a.io` text.\n\n### `b.io` ("Submit" form)\nThe form on `b.io` was not sent.'
+          }
+        />
+      );
+
+      const h3 = container.querySelector('h3');
+      expect(h3).toBeInTheDocument();
+      expect(h3).toHaveTextContent('b.io ("Submit" form)');
+      expect(h3?.querySelector('code')).toHaveTextContent('b.io');
+      expect(container.textContent).not.toContain('###');
+      expect(container.querySelectorAll('code')).toHaveLength(3);
+    });
+
+    test('a heading in a table cell with inline code is still a heading', () => {
+      const { container } = render(
+        <FormattedText text={'| A |\n| --- |\n| ## `x` y |'} />
+      );
+
+      expect(container.querySelector('td h2')).toHaveTextContent('x y');
+    });
+
+    test('a ### line inside a code block stays code', () => {
+      const { container } = render(
+        <FormattedText text={'```\n### not a heading\n```'} />
+      );
+
+      expect(container.querySelector('h3')).not.toBeInTheDocument();
+      expect(container.querySelector('pre, code')).toHaveTextContent(
+        '### not a heading'
+      );
+    });
   });
 
   describe('code block copy button', () => {
